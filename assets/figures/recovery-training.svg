@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="792" viewBox="0 0 1280 792" role="img" aria-labelledby="title desc">
+<title id="title">Failure-conditioned resampling in RecoverAgent</title>
+<desc id="desc">A failed training rollout forks after its first eligible tool error. Four suffixes share an error prefix and independently restored state. Rewards are centered within each group. Only newly sampled assistant tokens contribute to the clipped PPO update.</desc>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="1" y="1" width="1278" height="790" rx="18" fill="#FFFFFF" stroke="#D7E1EB" stroke-width="2"/>
+<circle cx="55" cy="42" r="15" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="55" y="49" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">a</text>
+<text x="83" y="50" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Multi-turn rollout</text>
+<path d="M81 103 L111 112" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M81 103 L111 154" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M81 133 L111 112" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M81 133 L111 154" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M81 163 L111 112" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M81 163 L111 154" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M111 112 L141 103" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M111 112 L141 133" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M111 112 L141 163" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M111 154 L141 103" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M111 154 L141 133" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<path d="M111 154 L141 163" fill="none" stroke="#88AAD2" stroke-width="2"/>
+<circle cx="81" cy="103" r="6.5" fill="#FFFFFF" stroke="#3167A3" stroke-width="3"/>
+<circle cx="81" cy="133" r="6.5" fill="#FFFFFF" stroke="#3167A3" stroke-width="3"/>
+<circle cx="81" cy="163" r="6.5" fill="#FFFFFF" stroke="#3167A3" stroke-width="3"/>
+<circle cx="141" cy="103" r="6.5" fill="#FFFFFF" stroke="#3167A3" stroke-width="3"/>
+<circle cx="141" cy="133" r="6.5" fill="#FFFFFF" stroke="#3167A3" stroke-width="3"/>
+<circle cx="141" cy="163" r="6.5" fill="#FFFFFF" stroke="#3167A3" stroke-width="3"/>
+<rect x="99" y="94" width="24" height="78" rx="10" fill="#EAE3FA" stroke="#7052B3" stroke-width="2"/>
+<circle cx="111" cy="112" r="6.5" fill="#7052B3" stroke="none" stroke-width="2"/>
+<circle cx="111" cy="154" r="6.5" fill="#7052B3" stroke="none" stroke-width="2"/>
+<path d="M166 119 H255" fill="none" stroke="#3167A3" stroke-width="2.7"/>
+<path d="M248 113 l10 6 -10 6 Z" fill="#3167A3" stroke="#3167A3" stroke-width="1"/>
+<path d="M258 147 H168" fill="none" stroke="#087966" stroke-width="2.7"/>
+<path d="M175 141 l-10 6 10 6 Z" fill="#087966" stroke="#087966" stroke-width="1"/>
+<text x="212" y="108" fill="#3167A3" font-size="18" font-weight="700" text-anchor="middle">Call</text>
+<text x="212" y="173" fill="#087966" font-size="18" font-weight="700" text-anchor="middle">Result</text>
+<rect x="291" y="97" width="54" height="64" rx="7" fill="#E1F5EF" stroke="#087966" stroke-width="2.5"/>
+<rect x="282" y="105" width="54" height="64" rx="7" fill="#FFFFFF" stroke="#087966" stroke-width="2.5"/>
+<path d="M292 120 l3 3 5 -6 M307 121 h17" fill="none" stroke="#087966" stroke-width="2.5"/>
+<path d="M292 135 l3 3 5 -6 M307 136 h17" fill="none" stroke="#087966" stroke-width="2.5"/>
+<path d="M292 150 l3 3 5 -6 M307 151 h17" fill="none" stroke="#087966" stroke-width="2.5"/>
+<text x="111" y="201" fill="#3167A3" font-size="21" font-weight="700" text-anchor="middle">Qwen3.5-4B</text>
+<text x="111" y="225" fill="#7052B3" font-size="19" font-weight="700" text-anchor="middle">+ LoRA</text>
+<text x="312" y="201" fill="#087966" font-size="21" font-weight="700" text-anchor="middle">OrderEnv</text>
+<text x="312" y="225" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">Tool state</text>
+<path d="M392 37 V111 M392 161 V224" fill="none" stroke="#D7E1EB" stroke-width="2"/>
+<path d="M363 136 H416" fill="none" stroke="#3167A3" stroke-width="3"/>
+<path d="M408 130 l10 6 -10 6 Z" fill="#3167A3" stroke="#3167A3" stroke-width="1"/>
+<circle cx="443" cy="42" r="15" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="443" y="49" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">b</text>
+<text x="471" y="50" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Find the first eligible error in a failed rollout</text>
+<rect x="1095" y="21" width="145" height="39" rx="19" fill="#F2F7FD" stroke="none" stroke-width="1.6"/>
+<text x="1167" y="47" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">train-0039</text>
+<path d="M471 136 H719" fill="none" stroke="#3167A3" stroke-width="4"/>
+<path d="M719 136 H1180" fill="none" stroke="#96A7BC" stroke-width="3" stroke-dasharray="7 8"/>
+<path d="M1172 130 l10 6 -10 6 Z" fill="#50657C" stroke="#50657C" stroke-width="1"/>
+<text x="471" y="100" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">Search</text>
+<circle cx="471" cy="136" r="16" fill="#3167A3" stroke="#FFFFFF" stroke-width="2"/>
+<text x="471" y="143" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle">1</text>
+<text x="595" y="100" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">Read v3</text>
+<circle cx="595" cy="136" r="16" fill="#3167A3" stroke="#FFFFFF" stroke-width="2"/>
+<text x="595" y="143" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle">2</text>
+<text x="719" y="100" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="middle">Write v4</text>
+<path d="M719 110 l26 26 -26 26 -26 -26 Z" fill="#B34B1D" stroke="#FFFFFF" stroke-width="2"/>
+<text x="719" y="143" fill="#FFFFFF" font-size="18" font-weight="700" text-anchor="middle">3</text>
+<text x="843" y="100" fill="#50657C" font-size="20" font-weight="400" text-anchor="middle">Read</text>
+<circle cx="843" cy="136" r="16" fill="#E7ECF2" stroke="#FFFFFF" stroke-width="2"/>
+<text x="843" y="143" fill="#50657C" font-size="18" font-weight="700" text-anchor="middle">4</text>
+<text x="967" y="100" fill="#50657C" font-size="20" font-weight="400" text-anchor="middle">Write v4</text>
+<circle cx="967" cy="136" r="16" fill="#E7ECF2" stroke="#FFFFFF" stroke-width="2"/>
+<text x="967" y="143" fill="#50657C" font-size="18" font-weight="700" text-anchor="middle">5</text>
+<text x="1091" y="100" fill="#50657C" font-size="20" font-weight="400" text-anchor="middle">Read</text>
+<circle cx="1091" cy="136" r="16" fill="#E7ECF2" stroke="#FFFFFF" stroke-width="2"/>
+<text x="1091" y="143" fill="#50657C" font-size="18" font-weight="700" text-anchor="middle">6</text>
+<circle cx="1204" cy="136" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M1204 136 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1204" y="100" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="middle">Failed</text>
+<path d="M446 168 v5 q0 6 6 6 H616 q6 0 6 -6 v-5" fill="none" stroke="#89ABD2" stroke-width="2"/>
+<text x="534" y="207" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">Shared history</text>
+<path d="M810 168 v5 q0 6 6 6 H1218 q6 0 6 -6 v-5" fill="none" stroke="#B4C0CE" stroke-width="2"/>
+<text x="1017" y="207" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">Original suffix hidden from branches</text>
+<path d="M719 164 V182 M719 216 V221 Q719 236 704 236 H238 Q228 236 228 245" fill="none" stroke="#B34B1D" stroke-width="2.8"/>
+<text x="719" y="207" fill="#B34B1D" font-size="19" font-weight="700" text-anchor="middle">Version conflict</text>
+<path d="M220 242 h16 l-8 10 Z" fill="#B34B1D" stroke="#B34B1D" stroke-width="1"/>
+<rect x="26" y="253" width="1228" height="300" rx="22" fill="#F8F6FE" stroke="#AD9BD6" stroke-width="2" stroke-dasharray="8 7"/>
+<circle cx="65" cy="291" r="15" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="65" y="298" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">c</text>
+<text x="93" y="299" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Restore &amp; resample</text>
+<rect x="56" y="327" width="52" height="53" rx="13" fill="#EAE3FA" stroke="none" stroke-width="1.6"/>
+<path d="M66 339 h32 v22 h-16 l-9 8 v-8 h-7 Z" fill="#FFFFFF" stroke="#7052B3" stroke-width="2.4"/>
+<path d="M73 347 h18 M73 353 h11" fill="none" stroke="#7052B3" stroke-width="2.4"/>
+<rect x="56" y="411" width="52" height="53" rx="13" fill="#EAE3FA" stroke="none" stroke-width="1.6"/>
+<path d="M66 438 l16 8 16 -8 M66 446 l16 8 16 -8" fill="none" stroke="#7052B3" stroke-width="2.6"/>
+<path d="M66 430 l16 -8 16 8 -16 8 Z" fill="#FFFFFF" stroke="#7052B3" stroke-width="2.4"/>
+<text x="124" y="349" fill="#162C46" font-size="21" font-weight="700" text-anchor="start">Error context</text>
+<text x="124" y="374" fill="#50657C" font-size="18" font-weight="400" text-anchor="start">436 tokens incl. error</text>
+<text x="124" y="433" fill="#162C46" font-size="21" font-weight="700" text-anchor="start">State snapshot</text>
+<text x="124" y="458" fill="#50657C" font-size="19" font-weight="400" text-anchor="start">Orders, faults, RNG</text>
+<path d="M310 354 H324 C353 354 338 416 374 416 M310 438 H324 Q340 438 351 424 Q358 416 374 416" fill="none" stroke="#7052B3" stroke-width="2.8"/>
+<text x="56" y="504" fill="#7052B3" font-size="19" font-weight="700" text-anchor="start">One policy, four independent seeds</text>
+<text x="56" y="530" fill="#50657C" font-size="18" font-weight="400" text-anchor="start">Fresh state copy and 3 calls per branch</text>
+<text x="526" y="299" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Step 4</text>
+<text x="690" y="299" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Step 5</text>
+<text x="854" y="299" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Step 6</text>
+<text x="984" y="299" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Result</text>
+<text x="1088" y="299" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Reward</text>
+<text x="1192" y="299" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Adv.</text>
+<path d="M1031 319 V525" fill="none" stroke="#D8CFEB" stroke-width="1.8"/>
+<path d="M374 416 C412 416 413 335 462 335" fill="none" stroke="#7052B3" stroke-width="2.8"/>
+<path d="M453 329 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<path d="M584 335 H631" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M621 329 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M748 335 H795" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M785 329 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M912 335 H960" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M950 329 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<rect x="468" y="317" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="526" y="342" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Read v3</text>
+<rect x="632" y="317" width="116" height="36" rx="18" fill="#FDEADB" stroke="#B34B1D" stroke-width="1.6"/>
+<text x="690" y="342" fill="#B34B1D" font-size="19" font-weight="700" text-anchor="middle">Write v4</text>
+<rect x="796" y="317" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="854" y="342" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Read</text>
+<circle cx="984" cy="335" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M984 335 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1088" y="342" fill="#162C46" font-size="21" font-weight="400" text-anchor="middle">−0.03</text>
+<text x="1192" y="342" fill="#B34B1D" font-size="22" font-weight="700" text-anchor="middle">−0.50</text>
+<path d="M374 416 C412 416 413 389 462 389" fill="none" stroke="#7052B3" stroke-width="2.8"/>
+<path d="M453 383 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<path d="M584 389 H631" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M621 383 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M748 389 H795" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M785 383 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M912 389 H960" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M950 383 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<rect x="468" y="371" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="526" y="396" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Read v3</text>
+<rect x="632" y="371" width="116" height="36" rx="18" fill="#FDEADB" stroke="#B34B1D" stroke-width="1.6"/>
+<text x="690" y="396" fill="#B34B1D" font-size="19" font-weight="700" text-anchor="middle">Write v4</text>
+<rect x="796" y="371" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="854" y="396" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Read</text>
+<circle cx="984" cy="389" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M984 389 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1088" y="396" fill="#162C46" font-size="21" font-weight="400" text-anchor="middle">−0.03</text>
+<text x="1192" y="396" fill="#B34B1D" font-size="22" font-weight="700" text-anchor="middle">−0.50</text>
+<path d="M374 416 C412 416 413 443 462 443" fill="none" stroke="#7052B3" stroke-width="2.8"/>
+<path d="M453 437 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<path d="M584 443 H631" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M621 437 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M748 443 H795" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M785 437 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M912 443 H960" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M950 437 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<rect x="468" y="425" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="526" y="450" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Read v3</text>
+<rect x="632" y="425" width="116" height="36" rx="18" fill="#E1F5EF" stroke="#087966" stroke-width="1.6"/>
+<text x="690" y="450" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Write v3</text>
+<rect x="796" y="425" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="854" y="450" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Verify</text>
+<circle cx="984" cy="443" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M984 443 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1088" y="450" fill="#162C46" font-size="21" font-weight="400" text-anchor="middle">0.97</text>
+<text x="1192" y="450" fill="#087966" font-size="22" font-weight="700" text-anchor="middle">+0.50</text>
+<path d="M374 416 C412 416 413 497 462 497" fill="none" stroke="#7052B3" stroke-width="2.8"/>
+<path d="M453 491 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<path d="M584 497 H631" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M621 491 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M748 497 H795" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M785 491 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<path d="M912 497 H960" fill="none" stroke="#9C88CC" stroke-width="2.5"/>
+<path d="M950 491 l10 6 -10 6 Z" fill="#8468BD" stroke="#8468BD" stroke-width="1"/>
+<rect x="468" y="479" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="526" y="504" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Read v3</text>
+<rect x="632" y="479" width="116" height="36" rx="18" fill="#E1F5EF" stroke="#087966" stroke-width="1.6"/>
+<text x="690" y="504" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Write v3</text>
+<rect x="796" y="479" width="116" height="36" rx="18" fill="#FFFFFF" stroke="#C8BDE5" stroke-width="1.6"/>
+<text x="854" y="504" fill="#162C46" font-size="19" font-weight="400" text-anchor="middle">Verify</text>
+<circle cx="984" cy="497" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M984 497 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1088" y="504" fill="#162C46" font-size="21" font-weight="400" text-anchor="middle">0.97</text>
+<text x="1192" y="504" fill="#087966" font-size="22" font-weight="700" text-anchor="middle">+0.50</text>
+<circle cx="374" cy="416" r="11" fill="#7052B3" stroke="#FFFFFF" stroke-width="3"/>
+<circle cx="374" cy="416" r="3.2" fill="#FFFFFF" stroke="none" stroke-width="2"/>
+<circle cx="54" cy="598" r="15" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="54" y="605" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">d</text>
+<text x="82" y="606" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Within-group advantages</text>
+<circle cx="483" cy="598" r="15" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="483" y="605" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">e</text>
+<text x="511" y="606" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Token mask</text>
+<circle cx="958" cy="598" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<text x="958" y="605" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">f</text>
+<text x="986" y="606" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">GRPO / PPO-Clip</text>
+<path d="M422 679 h29" fill="none" stroke="#50657C" stroke-width="2.8"/>
+<path d="M444 673 l10 6 -10 6 Z" fill="#50657C" stroke="#50657C" stroke-width="1"/>
+<path d="M896 679 h29" fill="none" stroke="#50657C" stroke-width="2.8"/>
+<path d="M918 673 l10 6 -10 6 Z" fill="#50657C" stroke="#50657C" stroke-width="1"/>
+<circle cx="57" cy="649" r="9" fill="#3167A3" stroke="none" stroke-width="2"/>
+<circle cx="82" cy="649" r="9" fill="#3167A3" stroke="none" stroke-width="2"/>
+<circle cx="107" cy="649" r="9" fill="#3167A3" stroke="none" stroke-width="2"/>
+<circle cx="132" cy="649" r="9" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="167" y="656" fill="#3167A3" font-size="21" font-weight="700" text-anchor="start">By task</text>
+<circle cx="57" cy="692" r="9" fill="#7052B3" stroke="none" stroke-width="2"/>
+<circle cx="82" cy="692" r="9" fill="#7052B3" stroke="none" stroke-width="2"/>
+<circle cx="107" cy="692" r="9" fill="#7052B3" stroke="none" stroke-width="2"/>
+<circle cx="132" cy="692" r="9" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="167" y="699" fill="#7052B3" font-size="21" font-weight="700" text-anchor="start">By error prefix</text>
+<text x="43" y="750" fill="#162C46" font-size="22" font-weight="700" text-anchor="start">A = reward − group mean</text>
+<text x="521" y="655" fill="#50657C" font-size="17" font-weight="700" text-anchor="middle">Prefix</text>
+<rect x="470" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="481.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<rect x="496" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="507.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<rect x="522" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="533.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<rect x="548" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="559.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<text x="608" y="655" fill="#7052B3" font-size="17" font-weight="700" text-anchor="middle">Gen</text>
+<rect x="583" y="669" width="23" height="35" rx="5" fill="#7052B3" stroke="none" stroke-width="1.6"/>
+<text x="594.5" y="693" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<rect x="609" y="669" width="23" height="35" rx="5" fill="#7052B3" stroke="none" stroke-width="1.6"/>
+<text x="620.5" y="693" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<text x="670" y="655" fill="#50657C" font-size="17" font-weight="700" text-anchor="middle">Tool</text>
+<rect x="645" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="656.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<rect x="671" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="682.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<text x="732" y="655" fill="#7052B3" font-size="17" font-weight="700" text-anchor="middle">Gen</text>
+<rect x="707" y="669" width="23" height="35" rx="5" fill="#7052B3" stroke="none" stroke-width="1.6"/>
+<text x="718.5" y="693" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<rect x="733" y="669" width="23" height="35" rx="5" fill="#7052B3" stroke="none" stroke-width="1.6"/>
+<text x="744.5" y="693" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<text x="794" y="655" fill="#50657C" font-size="17" font-weight="700" text-anchor="middle">Tool</text>
+<rect x="769" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="780.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<rect x="795" y="669" width="23" height="35" rx="5" fill="#E7ECF2" stroke="none" stroke-width="1.6"/>
+<text x="806.5" y="693" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">0</text>
+<text x="856" y="655" fill="#7052B3" font-size="17" font-weight="700" text-anchor="middle">Gen</text>
+<rect x="831" y="669" width="23" height="35" rx="5" fill="#7052B3" stroke="none" stroke-width="1.6"/>
+<text x="842.5" y="693" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<rect x="857" y="669" width="23" height="35" rx="5" fill="#7052B3" stroke="none" stroke-width="1.6"/>
+<text x="868.5" y="693" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">1</text>
+<text x="469" y="750" fill="#162C46" font-size="21" font-weight="700" text-anchor="start">1 = new assistant tokens only</text>
+<rect x="960" y="641" width="9" height="9" rx="2" fill="#70BDAF" stroke="none" stroke-width="1.6"/>
+<rect x="960" y="652" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="960" y="663" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="960" y="674" width="9" height="9" rx="2" fill="#70BDAF" stroke="none" stroke-width="1.6"/>
+<rect x="960" y="685" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="971" y="641" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="971" y="652" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="971" y="663" width="9" height="9" rx="2" fill="#70BDAF" stroke="none" stroke-width="1.6"/>
+<rect x="971" y="674" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="971" y="685" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="987" y="641" width="9" height="9" rx="2" fill="#70BDAF" stroke="none" stroke-width="1.6"/>
+<rect x="987" y="652" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="998" y="641" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="998" y="652" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="1009" y="641" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="1009" y="652" width="9" height="9" rx="2" fill="#70BDAF" stroke="none" stroke-width="1.6"/>
+<rect x="1020" y="641" width="9" height="9" rx="2" fill="#70BDAF" stroke="none" stroke-width="1.6"/>
+<rect x="1020" y="652" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="1031" y="641" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<rect x="1031" y="652" width="9" height="9" rx="2" fill="#087966" stroke="none" stroke-width="1.6"/>
+<path d="M999 684 l10 10 18 -20" fill="none" stroke="#087966" stroke-width="4"/>
+<text x="1061" y="662" fill="#087966" font-size="23" font-weight="700" text-anchor="start">Update LoRA</text>
+<text x="1061" y="691" fill="#50657C" font-size="20" font-weight="400" text-anchor="start">Clip ε = 0.2</text>
+<text x="946" y="750" fill="#162C46" font-size="21" font-weight="700" text-anchor="start">Skip zero advantages</text>
+</g>
+</svg>

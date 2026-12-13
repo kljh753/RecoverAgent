@@ -140,6 +140,21 @@ python -m scripts.challenge --report results/challenge-report
 python -m scripts.challenge --report results/challenge-report --task test-v2-multi-chain-ticket-6000
 ```
 
+## 7. 从公开记录重绘 README
+
+[绘图脚本](../scripts/figures.py)仅依赖 Python 标准库。第一条命令重建 [SVG 文件](../assets/figures/)，第二条只检查已提交的 SVG 是否与当前脚本输出一致。两条命令都不会覆盖 `reports/` 中的原始文件。
+
+```bash
+python -m scripts.figures
+python -m scripts.figures --check
+```
+
+| 图片 | 数据与读图方式 |
+| --- | --- |
+| [恢复训练](../assets/figures/recovery-training.svg) | 从 [branches.json](../reports/mvp/branches.json) 读取 `train-0039` 的真实动作、错误位置、前缀长度、奖励与优势。底部的 0 和 1 示意上下文和生成 Token 的 Mask，方格宽度不代表实际 Token 数。 |
+| [训练组](../assets/figures/training-groups.svg) | 从 [training.jsonl](../reports/mvp/training.jsonl) 按采样批统计同分组与有效组，再与初版汇总交叉核对。列内按类型排列，位置不表示任务顺序。 |
+| [进阶成绩](../assets/figures/challenge-results.svg) | 逐条重放 [evaluation.jsonl](../reports/challenge/evaluation.jsonl) 中的正式轨迹，固定客户顺序，按八种条件排列。每个点对应一个策略的一条完整轨迹。 |
+
 ## 可选的本地量化演示
 
 需要 Qwen3.5-4B GGUF、上述 tokenizer 和 llama.cpp。假设 GGUF 位于 `.local/qwen.gguf` 且 `llama-server` 在 PATH 中，先启动仅监听本机的服务。

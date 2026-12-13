@@ -1,0 +1,390 @@
+"""Draw README figures using only Python and the published synthetic experiment records."""
+
+import argparse
+import json
+from html import escape
+from pathlib import Path
+
+from recoveragent.tasks import make_tasks
+from scripts.challenge import FACTORS, factors, replay_split
+
+
+ROOT = Path(__file__).resolve().parents[1]
+MVP = ROOT / "reports/mvp"
+CHALLENGE = ROOT / "reports/challenge"
+OUT = ROOT / "assets/figures"
+
+INK, MUTED, RULE = "#162C46", "#50657C", "#D7E1EB"
+BLUE, PALE = "#3167A3", "#F2F7FD"
+VIOLET, LILAC, WASH = "#7052B3", "#EAE3FA", "#F8F6FE"
+TEAL, MINT = "#087966", "#E1F5EF"
+RUST, APRICOT = "#B34B1D", "#FDEADB"
+GRAY, WHITE = "#E7ECF2", "#FFFFFF"
+
+
+class Figure:
+    """A fixed paper background also works when GitHub switches themes."""
+
+    def __init__(self, height, title, description):
+        self.parts = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="{height}"'
+            f' viewBox="0 0 1280 {height}" role="img" aria-labelledby="title desc">',
+            f'<title id="title">{escape(title)}</title>',
+            f'<desc id="desc">{escape(description)}</desc>',
+            '<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">',
+        ]
+        self.rect(1, 1, 1278, height - 2, WHITE, RULE, 18, 2)
+
+    def rect(self, x, y, w, h, fill, stroke="none", radius=0, width=1.6, dash=""):
+        dashed = f' stroke-dasharray="{dash}"' if dash else ""
+        self.parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{radius}"'
+                          f' fill="{fill}" stroke="{stroke}" stroke-width="{width}"{dashed}/>')
+
+    def path(self, d, stroke, width=2, fill="none", dash=""):
+        dashed = f' stroke-dasharray="{dash}"' if dash else ""
+        self.parts.append(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}"{dashed}/>')
+
+    def dot(self, x, y, r, fill, stroke="none", width=2):
+        self.parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}"'
+                          f' stroke="{stroke}" stroke-width="{width}"/>')
+
+    def text(self, x, y, s, size=20, color=INK, bold=False, align="start"):
+        self.parts.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}"'
+                          f' font-weight="{700 if bold else 400}" text-anchor="{align}">{escape(str(s))}</text>')
+
+    def center(self, x, y, s, size=20, color=INK, bold=False):
+        self.text(x, y, s, size, color, bold, "middle")
+
+    def heading(self, x, y, letter, title, color):
+        self.dot(x + 15, y - 8, 15, color)
+        self.center(x + 15, y - 1, letter, 19, WHITE, True)
+        self.text(x + 43, y, title, 25, INK, True)
+
+    def arrow(self, x, y, color, direction=1):
+        self.path(f"M{x-10*direction} {y-6} l{10*direction} 6 {-10*direction} 6 Z", color, 1, color)
+
+    def outcome(self, x, y, success):
+        self.dot(x, y, 15, TEAL if success else RUST)
+        mark = "m-7 0 5 5 9 -10" if success else "m-5 -5 10 10 m0 -10 -10 10"
+        self.path(f"M{x} {y} {mark}", WHITE, 3.3)
+
+    def render(self):
+        return "\n".join([*self.parts, "</g>", "</svg>", ""])
+
+
+def policy_and_tools(f):
+    """LoRA links are distinct from the frozen model. The two arrows form one tool turn."""
+    for left, right in [([(81, 103), (81, 133), (81, 163)], [(111, 112), (111, 154)]),
+                        ([(111, 112), (111, 154)], [(141, 103), (141, 133), (141, 163)])]:
+        for x, y in left:
+            for u, v in right:
+                f.path(f"M{x} {y} L{u} {v}", "#88AAD2", 2)
+    for x in (81, 141):
+        for y in (103, 133, 163):
+            f.dot(x, y, 6.5, WHITE, BLUE, 3)
+    f.rect(99, 94, 24, 78, LILAC, VIOLET, 10, 2)
+    for y in (112, 154):
+        f.dot(111, y, 6.5, VIOLET)
+    f.path("M166 119 H255", BLUE, 2.7)
+    f.arrow(258, 119, BLUE)
+    f.path("M258 147 H168", TEAL, 2.7)
+    f.arrow(165, 147, TEAL, -1)
+    f.center(212, 108, "Call", 18, BLUE, True)
+    f.center(212, 173, "Result", 18, TEAL, True)
+    f.rect(291, 97, 54, 64, MINT, TEAL, 7, 2.5)
+    f.rect(282, 105, 54, 64, WHITE, TEAL, 7, 2.5)
+    for y in (121, 136, 151):
+        f.path(f"M292 {y-1} l3 3 5 -6 M307 {y} h17", TEAL, 2.5)
+    f.center(111, 201, "Qwen3.5-4B", 21, BLUE, True)
+    f.center(111, 225, "+ LoRA", 19, VIOLET, True)
+    f.center(312, 201, "OrderEnv", 21, TEAL, True)
+    f.center(312, 225, "Tool state", 18, MUTED)
+
+
+def restore_icons(f):
+    f.rect(56, 327, 52, 53, LILAC, "none", 13)
+    f.path("M66 339 h32 v22 h-16 l-9 8 v-8 h-7 Z", VIOLET, 2.4, WHITE)
+    f.path("M73 347 h18 M73 353 h11", VIOLET, 2.4)
+    f.rect(56, 411, 52, 53, LILAC, "none", 13)
+    f.path("M66 438 l16 8 16 -8 M66 446 l16 8 16 -8", VIOLET, 2.6)
+    f.path("M66 430 l16 -8 16 8 -16 8 Z", VIOLET, 2.4, WHITE)
+
+
+def recovery_figure():
+    """A real parent and its four suffixes, with a schematic (not token-scaled) loss mask."""
+    records = json.loads((MVP / "branches.json").read_text("utf-8"))
+    example, = [r for r in records if r["parent"]["task_id"] == "train-0039"]
+    parent, origin = example["parent"], example["origin"]
+    protocol = json.loads((MVP / "summary.json").read_text("utf-8"))["protocol"]
+    tasks = make_tasks("train", protocol["train_tasks"], protocol["seed"])
+    task = next(t for t in tasks if t.task_id == parent["task_id"])
+    order = next(o for o in task.orders if o.order_id == task.target_id)
+    # The rejected stale write in this example leaves the order version unchanged.
+    if (origin["error_turn"] != 3 or origin["error"] != "version_conflict" or parent["success"]
+            or task.fault != "none" or len(parent["actions"]) != 6 or len(example["branches"]) != 4
+            or len({b["sampling_seed"] for b in example["branches"]}) != 4):
+        raise ValueError("Update the layout for the selected example")
+    f = Figure(792, "Failure-conditioned resampling in RecoverAgent",
+               "A failed training rollout forks after its first eligible tool error. Four suffixes "
+               "share an error prefix and independently restored state. Rewards are centered within "
+               "each group. Only newly sampled assistant tokens contribute to the clipped PPO update.")
+    f.heading(40, 50, "a", "Multi-turn rollout", BLUE)
+    policy_and_tools(f)
+    f.path("M392 37 V111 M392 161 V224", RULE)
+    f.path("M363 136 H416", BLUE, 3)
+    f.arrow(418, 136, BLUE)
+    f.heading(428, 50, "b", "Find the first eligible error in a failed rollout", BLUE)
+    f.rect(1095, 21, 145, 39, PALE, "none", 19)
+    f.center(1167, 47, parent["task_id"], 20, BLUE, True)
+
+    # The original continuation establishes failure but is never passed to a child.
+    f.path("M471 136 H719", BLUE, 4)
+    f.path("M719 136 H1180", "#96A7BC", 3, dash="7 8")
+    f.arrow(1182, 136, MUTED)
+    labels = {"search_order": "Search", "get_order": "Read", "verify_order": "Verify"}
+    for i, action in enumerate(parent["actions"]):
+        call = json.loads(action)
+        x = 471 + i * 124
+        label = labels.get(call["name"], f"Write v{call['arguments'].get('version')}")
+        if i == 1:
+            label = f"Read v{order.version}"
+        color = BLUE if i < 2 else RUST if i == 2 else MUTED
+        f.center(x, 100, label, 20, color, i <= 2)
+        if i == 2:
+            f.path("M719 110 l26 26 -26 26 -26 -26 Z", WHITE, 2, RUST)
+        else:
+            f.dot(x, 136, 16, color if i < 2 else GRAY, WHITE, 2)
+        f.center(x, 143, i + 1, 18, WHITE if i <= 2 else MUTED, True)
+    f.outcome(1204, 136, False)
+    f.center(1204, 100, "Failed", 20, RUST, True)
+    f.path("M446 168 v5 q0 6 6 6 H616 q6 0 6 -6 v-5", "#89ABD2", 2)
+    f.center(534, 207, "Shared history", 18, MUTED)
+    f.path("M810 168 v5 q0 6 6 6 H1218 q6 0 6 -6 v-5", "#B4C0CE", 2)
+    f.center(1017, 207, "Original suffix hidden from branches", 18, MUTED)
+    f.path("M719 164 V182 M719 216 V221 Q719 236 704 236 H238 Q228 236 228 245", RUST, 2.8)
+    f.center(719, 207, "Version conflict", 19, RUST, True)
+    f.path("M220 242 h16 l-8 10 Z", RUST, 1, RUST)
+
+    f.rect(26, 253, 1228, 300, WASH, "#AD9BD6", 22, 2, "8 7")
+    f.heading(50, 299, "c", "Restore & resample", VIOLET)
+    restore_icons(f)
+    f.text(124, 349, "Error context", 21, INK, True)
+    f.text(124, 374, f"{origin['prefix_length']} tokens incl. error", 18, MUTED)
+    f.text(124, 433, "State snapshot", 21, INK, True)
+    f.text(124, 458, "Orders, faults, RNG", 19, MUTED)
+    f.path("M310 354 H324 C353 354 338 416 374 416 M310 438 H324 Q340 438 351 424 Q358 416 374 416",
+           VIOLET, 2.8)
+    f.text(56, 504, "One policy, four independent seeds", 19, VIOLET, True)
+    f.text(56, 530, "Fresh state copy and 3 calls per branch", 18, MUTED)
+    for x, title in [(526, "Step 4"), (690, "Step 5"), (854, "Step 6"),
+                     (984, "Result"), (1088, "Reward"), (1192, "Adv.")]:
+        f.center(x, 299, title, 19, MUTED, True)
+    f.path("M1031 319 V525", "#D8CFEB", 1.8)
+    for j, (child, adv) in enumerate(zip(example["branches"], example["advantages"], strict=True)):
+        y = 335 + j * 54
+        success = child["success"]
+        color, fill = (TEAL, MINT) if success else (RUST, APRICOT)
+        f.path(f"M374 416 C412 416 413 {y} 462 {y}", VIOLET, 2.8)
+        f.arrow(463, y, VIOLET)
+        for x in (584, 748, 912):
+            end = x + (47 if x < 900 else 48)
+            f.path(f"M{x} {y} H{end}", "#9C88CC", 2.5)
+            f.arrow(end, y, "#8468BD")
+        read, write, last = map(json.loads, child["actions"])
+        if read["name"] != "get_order" or write["name"] != "update_order":
+            raise ValueError("Expected the read and update pattern of train-0039")
+        for x, label in [(526, f"Read v{order.version}"), (690, f"Write v{write['arguments']['version']}"),
+                         (854, labels[last["name"]])]:
+            change = x == 690
+            f.rect(x - 58, y - 18, 116, 36, fill if change else WHITE,
+                   color if change else "#C8BDE5", 18)
+            f.center(x, y + 7, label, 19, color if change else INK, change)
+        f.outcome(984, y, success)
+        f.center(1088, y + 7, f"{child['reward']:.2f}".replace("-", "−"), 21, INK)
+        f.center(1192, y + 7, f"{adv:+.2f}".replace("-", "−"), 22, color, True)
+    f.dot(374, 416, 11, VIOLET, WHITE, 3)
+    f.dot(374, 416, 3.2, WHITE)
+    optimization(f, protocol["training"])
+    return f.render()
+
+
+def optimization(f, config):
+    f.heading(39, 606, "d", "Within-group advantages", BLUE)
+    f.heading(468, 606, "e", "Token mask", VIOLET)
+    f.heading(943, 606, "f", "GRPO / PPO-Clip", TEAL)
+    for x in (422, 896):
+        f.path(f"M{x} 679 h29", MUTED, 2.8)
+        f.arrow(x + 32, 679, MUTED)
+    for y, name, color in [(649, "By task", BLUE), (692, "By error prefix", VIOLET)]:
+        for i in range(4):
+            f.dot(57 + i * 25, y, 9, color)
+        f.text(167, y + 7, name, 21, color, True)
+    f.text(43, 750, "A = reward − group mean", 22, INK, True)
+    # Group the bits by span. A tool response is masked even between two new actions.
+    for x, n, label, train in [(470, 4, "Prefix", False), (583, 2, "Gen", True),
+                               (645, 2, "Tool", False), (707, 2, "Gen", True),
+                               (769, 2, "Tool", False), (831, 2, "Gen", True)]:
+        f.center(x + 13 * n - 1, 655, label, 17, VIOLET if train else MUTED, True)
+        for i in range(n):
+            left = x + i * 26
+            f.rect(left, 669, 23, 35, VIOLET if train else GRAY, "none", 5)
+            f.center(left + 11.5, 693, int(train), 19, WHITE if train else MUTED, True)
+    f.text(469, 750, "1 = new assistant tokens only", 21, INK, True)
+    # Two low-rank factors and their update. The base model is never stepped here.
+    for x, y, w, h in [(960, 641, 2, 5), (987, 641, 5, 2)]:
+        for a in range(w):
+            for b in range(h):
+                f.rect(x + a * 11, y + b * 11, 9, 9, TEAL if (a + b) % 3 else "#70BDAF", radius=2)
+    f.path("M999 684 l10 10 18 -20", TEAL, 4)
+    f.text(1061, 662, "Update LoRA", 23, TEAL, True)
+    f.text(1061, 691, f"Clip ε = {config['ppo_clip']}", 20, MUTED)
+    f.text(946, 750, "Skip zero advantages", 21, INK, True)
+
+
+def group_mark(f, x, y, recovery, active):
+    if recovery:
+        f.path(f"M{x} {y-13} l13 13 -13 13 -13 -13 Z", VIOLET, 2, VIOLET if active else WASH)
+    else:
+        f.rect(x - 12, y - 10, 24, 20, BLUE if active else PALE,
+               BLUE if active else "#B8CBE1", 4, 1.6)
+
+
+def training_figure():
+    report = json.loads((MVP / "summary.json").read_text("utf-8"))
+    config = report["protocol"]["training"]
+    size = config["groups_per_batch"]
+    rows = [json.loads(s) for s in (MVP / "training.jsonl").read_text("utf-8").splitlines()]
+    f = Figure(496, "Training signal by sampling batch",
+               "Columns show sampled batches, with four groups per column. Solid marks denote groups "
+               "with nonzero advantages. Diamonds identify recovery groups.")
+    f.text(41, 54, "Training signal by sampling batch", 31, INK, True)
+    f.text(42, 90, f"One column = {size} groups of {config['group_size']} trajectories each", 21, MUTED)
+    for x, label, recovery in [(797, "Task", False), (978, "Recovery", True)]:
+        for y, state, active in [(43, "active", True), (82, "flat", False)]:
+            group_mark(f, x, y, recovery, active)
+            f.text(x + 24, y + 7, f"{label} · {state}", 20, INK)
+    f.path("M41 118 H1238 M41 296 H1238", RULE, 1.7)
+    for name, title, y in [("grpo", "GRPO", 153), ("recovery", "GRPO + recovery", 335)]:
+        data = [r for r in rows if r["policy"] == name]
+        totals = report["training"][name]
+        active_groups = recovery_active = recovery_groups = 0
+        for i, row in enumerate(data):
+            x = 304 + i * 33
+            flat, nr = row["degenerate_groups"], row.get("recovery/groups", 0)
+            nf = row.get("recovery/degenerate_groups", 0)
+            # The top slot is a diamond only when a prefix was actually selected.
+            if row["batch"] != i + 1 or not 0 <= nf <= nr <= 1 or not 0 <= flat - nf <= size - nr:
+                raise ValueError("Unexpected batch order or group counts")
+            active_groups += size - flat
+            recovery_groups += nr
+            recovery_active += nr - nf
+            for slot in range(size):
+                active = not nf if slot < nr else slot >= nr + flat - nf
+                group_mark(f, x, y + slot * 29, slot < nr, active)
+            if i in (0, len(data) - 1) or ((i + 1) % 5 == 0 and len(data) - i > 2):
+                f.center(x, y + 128, i + 1, 18, MUTED)
+        if (active_groups != totals["active_groups"] or recovery_active != totals["active_recovery_groups"]
+                or recovery_groups != totals["recovery_groups"] or len(data) != totals["batches"]
+                or len(data) * size != totals["groups"] or data[-1]["updates"] != totals["updates"]):
+            raise ValueError("Training summary disagrees with batch logs")
+        f.text(42, y + 14, title, 24, VIOLET if recovery_groups else BLUE, True)
+        f.text(42, y + 53, f"{active_groups}/{totals['groups']} active groups", 21, INK, True)
+        f.text(42, y + 86, f"{totals['updates']} updates", 19, MUTED)
+        f.text(42, y + 127, f"{len(data)} batches", 18, MUTED)
+        if recovery_groups:
+            tokens = sum(r["recovery/loss_tokens"] for r in data)
+            if tokens != totals["recovery_loss_tokens"]:
+                raise ValueError("Recovery loss token mismatch")
+            f.path("M1012 326 V433", "#CFC4E9", 2)
+            f.text(1034, 351, f"{recovery_active}/{recovery_groups} active", 23, VIOLET, True)
+            f.text(1034, 382, "recovery groups", 20, INK)
+            f.text(1034, 423, f"{tokens:,} loss tokens", 21, VIOLET, True)
+    return f.render()
+
+
+def challenge_figure():
+    """Preserve customer order so every mark can be compared vertically and horizontally."""
+    summary = json.loads((CHALLENGE / "summary.json").read_text("utf-8"))
+    rows = [json.loads(s) for s in (CHALLENGE / "evaluation.jsonl").read_text("utf-8").splitlines()]
+    tasks, groups = replay_split(summary["protocol"], "test", rows)
+    f = Figure(623, "Strict success on paired tasks",
+               "Each row is one combination of order count, fault count and prompt. For each policy, "
+               "the same eight customers appear in the same order. Crosses are failures.")
+    f.text(40, 53, "Strict success on paired tasks", 31, INK, True)
+    f.text(41, 90, "Each row shows the same eight customers in order. One rollout per policy and task.",
+           21, MUTED)
+
+    def mark(x, y, color):
+        if color:
+            f.dot(x, y, 9, color)
+        else:
+            f.dot(x, y, 9, APRICOT, RUST, 1.4)
+            f.path(f"M{x-3.5} {y-3.5} l7 7 m0 -7 l-7 7", RUST, 2.4)
+
+    for j, color in enumerate(("#536B85", BLUE, VIOLET)):
+        mark(931 + 24 * j, 44, color)
+    f.text(999, 51, "Success", 19, INK)
+    mark(1124, 44, None)
+    f.text(1144, 51, "Failure", 19, INK)
+    for x, label in [(85, "Orders"), (204, "Faults"), (331, "Prompt")]:
+        f.center(x, 152, label, 20, MUTED, True)
+    f.path("M40 173 H1240 M40 361 H1240 M40 550 H1240", RULE, 2)
+    f.path("M156 267 H1240 M156 455 H1240", RULE, 1.5)
+    for y in (197, 291, 385, 479):
+        f.rect(272, y + 26, 968, 42, "#F4F7FB", radius=8)
+    for i, text in enumerate(("One", "Two")):
+        f.center(85, 275 + 188 * i, text, 21, INK, True)
+    for i in range(4):
+        f.center(204, 228 + 94 * i, "One" if i % 2 == 0 else "Two", 20, INK)
+    for i in range(8):
+        f.center(331, 204 + i * 47, "Direct" if i % 2 == 0 else "Held out", 19, MUTED)
+    cells = {}
+    for key, task in tasks.items():
+        cells.setdefault(factors(task), []).append(key)
+    if len(cells) != 8 or any(len(ids) != 8 for ids in cells.values()):
+        raise ValueError("The figure requires the full eight-customer paired design")
+    for x, policy, label, color in [(426, "base", "Base", "#536B85"), (705, "grpo", "GRPO", BLUE),
+                                    (984, "recovery", "GRPO + recovery", VIOLET)]:
+        results = summary["evaluation"][policy]
+        total = 0
+        f.text(x - 9, 152, label, 21, color, True)
+        for i, (flags, ids) in enumerate(sorted(cells.items())):
+            y, score = 197 + i * 47, 0
+            for j, key in enumerate(sorted(ids, key=lambda k: tasks[k].case)):
+                cx = x + 24 * j + 8 * int(j >= 4)
+                success = groups[policy][key]["success"]
+                mark(cx, y, color if success else None)
+                score += success
+            name = "-".join(pair[flag] for flag, pair in zip(flags, FACTORS, strict=True))
+            if score != results["cells"][name]["successes"]:
+                raise ValueError(f"Incorrect cell count for {name}")
+            f.text(x + 245, y + 7, f"{score}/8", 19, color, True, "end")
+            total += score
+        if total != results["successes"]:
+            raise ValueError(f"Incorrect score for {policy}")
+        f.text(x + 245, 152, f"{total}/64", 21, color, True, "end")
+    f.text(41, 592, "Held-out prompts", 20, INK, True)
+    f.text(224, 592, "Customers 1–4 use shipping tickets. Customers 5–8 use letters.", 20, MUTED)
+    return f.render()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check SVGs without modifying files")
+    args = parser.parse_args()
+    figures = {"recovery-training.svg": recovery_figure(),
+               "training-groups.svg": training_figure(),
+               "challenge-results.svg": challenge_figure()}
+    for name, svg in figures.items():
+        path = OUT / name
+        if args.check:
+            if not path.exists() or path.read_text("utf-8") != svg:
+                raise SystemExit(f"Stale or missing figure: {name}")
+        else:
+            OUT.mkdir(parents=True, exist_ok=True)
+            path.write_text(svg, encoding="utf-8", newline="\n")
+        print("Checked" if args.check else "Wrote", name)
+
+
+if __name__ == "__main__":
+    main()
