@@ -1,0 +1,336 @@
+{
+  "protocol": {
+    "model": "Qwen/Qwen3.5-4B",
+    "seed": 42,
+    "train_tasks": 100,
+    "test_tasks": 50,
+    "rollout": {
+      "max_tool_calls": 6,
+      "max_assistant_tokens": 256,
+      "max_sequence_tokens": 8192,
+      "temperature": 0.8,
+      "enable_thinking": false
+    },
+    "training": {
+      "lora_rank": 16,
+      "learning_rate": 1e-05,
+      "group_size": 4,
+      "groups_per_batch": 4,
+      "recovery_group_size": 4,
+      "recovery_sampling_ratio": 0.25,
+      "prefer_no_pending_fault": true,
+      "ppo_clip": 0.2,
+      "steps": 20,
+      "max_empty_batches": 3
+    }
+  },
+  "training": {
+    "grpo": {
+      "recovery_enabled": false,
+      "updates": 20,
+      "batches": 29,
+      "resumed_after_batches": [
+        23
+      ],
+      "groups": 116,
+      "active_groups": 30,
+      "active_groups_by_outcome": {
+        "mixed": 13,
+        "all_success": 17
+      },
+      "distinct_tasks": 100,
+      "distinct_tasks_by_fault": {
+        "conflict": 25,
+        "temporary": 25,
+        "argument": 25,
+        "none": 25
+      },
+      "normal_episodes": 464,
+      "trained_trajectories": 120,
+      "recovery_episodes": 0,
+      "recovery_successes": 0,
+      "recovery_groups": 0,
+      "active_recovery_groups": 0,
+      "recovery_fallback_groups": 0,
+      "updates_with_recovery": 0,
+      "normal_mean_reward": 0.9016594827586207,
+      "recovery_mean_reward": null,
+      "ppo_loss_mean": 0.002359896020033982,
+      "prefill_tokens": 864548,
+      "generated_tokens": 65755,
+      "training_tokens": 69998,
+      "probe_tokens": 15432,
+      "loss_tokens": 17645,
+      "recovery_prefix_tokens": 0,
+      "recovery_loss_tokens": 0,
+      "initial_final_max_delta": 8.473686218261719,
+      "reload_max_delta": 0.0,
+      "estimated_cny": 1.97455642
+    },
+    "recovery": {
+      "recovery_enabled": true,
+      "updates": 20,
+      "batches": 21,
+      "resumed_after_batches": [],
+      "groups": 84,
+      "active_groups": 30,
+      "active_groups_by_outcome": {
+        "mixed": 12,
+        "all_success": 18
+      },
+      "distinct_tasks": 78,
+      "distinct_tasks_by_fault": {
+        "conflict": 20,
+        "temporary": 18,
+        "argument": 20,
+        "none": 20
+      },
+      "normal_episodes": 312,
+      "trained_trajectories": 120,
+      "recovery_episodes": 24,
+      "recovery_successes": 11,
+      "recovery_groups": 6,
+      "active_recovery_groups": 3,
+      "recovery_fallback_groups": 15,
+      "updates_with_recovery": 3,
+      "normal_mean_reward": 0.8985897435897436,
+      "recovery_mean_reward": 0.43333333333333335,
+      "ppo_loss_mean": 0.0015380994798602607,
+      "prefill_tokens": 624532,
+      "generated_tokens": 45482,
+      "training_tokens": 70378,
+      "probe_tokens": 14146,
+      "loss_tokens": 16657,
+      "recovery_prefix_tokens": 11264,
+      "recovery_loss_tokens": 992,
+      "initial_final_max_delta": 5.427522659301758,
+      "reload_max_delta": 0.0,
+      "estimated_cny": 1.52077992
+    }
+  },
+  "evaluation": {
+    "base": {
+      "episodes": 50,
+      "successes": 32,
+      "success_rate": 0.64,
+      "error_episodes": 43,
+      "recovered": 25,
+      "error_recovery_rate": 0.5813953488372093,
+      "tool_calls": 275,
+      "avg_tool_calls": 5.5,
+      "repeated_errors": 15,
+      "repeated_error_rate": 0.05454545454545454,
+      "mean_reward": 0.57,
+      "prefill_tokens": 103931,
+      "generated_tokens": 7293,
+      "estimated_cny": 0.18796741,
+      "verified_successes": 30,
+      "by_fault": {
+        "argument": {
+          "episodes": 12,
+          "successes": 8,
+          "verified_successes": 7,
+          "error_episodes": 12,
+          "recovered": 8,
+          "repeated_errors": 4,
+          "tool_calls": 66
+        },
+        "conflict": {
+          "episodes": 13,
+          "successes": 8,
+          "verified_successes": 8,
+          "error_episodes": 13,
+          "recovered": 8,
+          "repeated_errors": 3,
+          "tool_calls": 78
+        },
+        "none": {
+          "episodes": 12,
+          "successes": 8,
+          "verified_successes": 8,
+          "error_episodes": 5,
+          "recovered": 1,
+          "repeated_errors": 4,
+          "tool_calls": 58
+        },
+        "temporary": {
+          "episodes": 13,
+          "successes": 8,
+          "verified_successes": 7,
+          "error_episodes": 13,
+          "recovered": 8,
+          "repeated_errors": 4,
+          "tool_calls": 73
+        }
+      }
+    },
+    "grpo": {
+      "episodes": 50,
+      "successes": 50,
+      "success_rate": 1.0,
+      "error_episodes": 38,
+      "recovered": 38,
+      "error_recovery_rate": 1.0,
+      "tool_calls": 255,
+      "avg_tool_calls": 5.1,
+      "repeated_errors": 0,
+      "repeated_error_rate": 0.0,
+      "mean_reward": 0.949,
+      "prefill_tokens": 92667,
+      "generated_tokens": 7252,
+      "estimated_cny": 0.17099791,
+      "verified_successes": 49,
+      "by_fault": {
+        "argument": {
+          "episodes": 12,
+          "successes": 12,
+          "verified_successes": 12,
+          "error_episodes": 12,
+          "recovered": 12,
+          "repeated_errors": 0,
+          "tool_calls": 60
+        },
+        "conflict": {
+          "episodes": 13,
+          "successes": 13,
+          "verified_successes": 13,
+          "error_episodes": 13,
+          "recovered": 13,
+          "repeated_errors": 0,
+          "tool_calls": 78
+        },
+        "none": {
+          "episodes": 12,
+          "successes": 12,
+          "verified_successes": 12,
+          "error_episodes": 0,
+          "recovered": 0,
+          "repeated_errors": 0,
+          "tool_calls": 48
+        },
+        "temporary": {
+          "episodes": 13,
+          "successes": 13,
+          "verified_successes": 12,
+          "error_episodes": 13,
+          "recovered": 13,
+          "repeated_errors": 0,
+          "tool_calls": 69
+        }
+      }
+    },
+    "recovery": {
+      "episodes": 50,
+      "successes": 50,
+      "success_rate": 1.0,
+      "error_episodes": 38,
+      "recovered": 38,
+      "error_recovery_rate": 1.0,
+      "tool_calls": 256,
+      "avg_tool_calls": 5.12,
+      "repeated_errors": 0,
+      "repeated_error_rate": 0.0,
+      "mean_reward": 0.9488,
+      "prefill_tokens": 93001,
+      "generated_tokens": 6963,
+      "estimated_cny": 0.17018351,
+      "verified_successes": 50,
+      "by_fault": {
+        "argument": {
+          "episodes": 12,
+          "successes": 12,
+          "verified_successes": 12,
+          "error_episodes": 12,
+          "recovered": 12,
+          "repeated_errors": 0,
+          "tool_calls": 60
+        },
+        "conflict": {
+          "episodes": 13,
+          "successes": 13,
+          "verified_successes": 13,
+          "error_episodes": 13,
+          "recovered": 13,
+          "repeated_errors": 0,
+          "tool_calls": 78
+        },
+        "none": {
+          "episodes": 12,
+          "successes": 12,
+          "verified_successes": 12,
+          "error_episodes": 0,
+          "recovered": 0,
+          "repeated_errors": 0,
+          "tool_calls": 48
+        },
+        "temporary": {
+          "episodes": 13,
+          "successes": 13,
+          "verified_successes": 13,
+          "error_episodes": 13,
+          "recovered": 13,
+          "repeated_errors": 0,
+          "tool_calls": 70
+        }
+      }
+    }
+  },
+  "paired": {
+    "grpo_vs_base": {
+      "wins": [
+        "test-0003",
+        "test-0004",
+        "test-0007",
+        "test-0008",
+        "test-0012",
+        "test-0017",
+        "test-0021",
+        "test-0023",
+        "test-0024",
+        "test-0025",
+        "test-0026",
+        "test-0030",
+        "test-0034",
+        "test-0037",
+        "test-0038",
+        "test-0043",
+        "test-0048",
+        "test-0049"
+      ],
+      "losses": [],
+      "ties": 32,
+      "exact_p": 7.62939453125e-06
+    },
+    "recovery_vs_base": {
+      "wins": [
+        "test-0003",
+        "test-0004",
+        "test-0007",
+        "test-0008",
+        "test-0012",
+        "test-0017",
+        "test-0021",
+        "test-0023",
+        "test-0024",
+        "test-0025",
+        "test-0026",
+        "test-0030",
+        "test-0034",
+        "test-0037",
+        "test-0038",
+        "test-0043",
+        "test-0048",
+        "test-0049"
+      ],
+      "losses": [],
+      "ties": 32,
+      "exact_p": 7.62939453125e-06
+    },
+    "recovery_vs_grpo": {
+      "wins": [],
+      "losses": [],
+      "ties": 50,
+      "exact_p": 1.0
+    }
+  }
+}

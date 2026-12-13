@@ -1,0 +1,746 @@
+[
+  {
+    "batch": 1,
+    "origin": {
+      "source_branch": 0,
+      "error_turn": 3,
+      "error": "version_conflict",
+      "prefix_length": 434
+    },
+    "advantages": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "parent": {
+      "policy": "parent",
+      "task_id": "train-0065",
+      "sampling_seed": 1065042,
+      "actions": [
+        "{\"name\":\"search_order\",\"arguments\":{\"customer\":\"C10195\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11951117\",\"version\":2,\"address\":\"82 Pine Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11951117\",\"version\":2,\"address\":\"82 Pine Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}"
+      ],
+      "errors": [
+        null,
+        null,
+        "version_conflict",
+        null,
+        "version_conflict",
+        null
+      ],
+      "success": false,
+      "termination": "max_tool_calls",
+      "repeated_errors": 1,
+      "reward": -0.11,
+      "prefill_tokens": 2355,
+      "generated_tokens": 150
+    },
+    "branches": [
+      {
+        "policy": "branch-0",
+        "task_id": "train-0065",
+        "sampling_seed": 1500042,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11951117\",\"version\":2,\"address\":\"82 Pine Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1561,
+        "generated_tokens": 77
+      },
+      {
+        "policy": "branch-1",
+        "task_id": "train-0065",
+        "sampling_seed": 1500052,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11951117\",\"version\":2,\"address\":\"82 Pine Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1561,
+        "generated_tokens": 77
+      },
+      {
+        "policy": "branch-2",
+        "task_id": "train-0065",
+        "sampling_seed": 1500062,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11951117\",\"version\":2,\"address\":\"82 Pine Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1561,
+        "generated_tokens": 77
+      },
+      {
+        "policy": "branch-3",
+        "task_id": "train-0065",
+        "sampling_seed": 1500072,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11951117\",\"version\":1,\"address\":\"82 Pine Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11951117\"}}"
+        ],
+        "errors": [
+          null,
+          "temporary_failure",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1565,
+        "generated_tokens": 77
+      }
+    ]
+  },
+  {
+    "batch": 2,
+    "origin": {
+      "source_branch": 0,
+      "error_turn": 3,
+      "error": "version_conflict",
+      "prefix_length": 437
+    },
+    "advantages": [
+      0.5,
+      -0.5,
+      0.5,
+      -0.5
+    ],
+    "parent": {
+      "policy": "parent",
+      "task_id": "train-0051",
+      "sampling_seed": 2051042,
+      "actions": [
+        "{\"name\":\"search_order\",\"arguments\":{\"customer\":\"C10153\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11530130\",\"version\":6,\"address\":\"870 Pine Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11530130\",\"version\":6,\"address\":\"870 Pine Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}"
+      ],
+      "errors": [
+        null,
+        null,
+        "version_conflict",
+        null,
+        "version_conflict",
+        null
+      ],
+      "success": false,
+      "termination": "max_tool_calls",
+      "repeated_errors": 1,
+      "reward": -0.11,
+      "prefill_tokens": 2370,
+      "generated_tokens": 152
+    },
+    "branches": [
+      {
+        "policy": "branch-0",
+        "task_id": "train-0051",
+        "sampling_seed": 2500042,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11530130\",\"version\":5,\"address\":\"870 Pine Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O11530130\",\"address\":\"870 Pine Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1576,
+        "generated_tokens": 86
+      },
+      {
+        "policy": "branch-1",
+        "task_id": "train-0051",
+        "sampling_seed": 2500052,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11530130\",\"version\":6,\"address\":\"870 Pine Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1571,
+        "generated_tokens": 78
+      },
+      {
+        "policy": "branch-2",
+        "task_id": "train-0051",
+        "sampling_seed": 2500062,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11530130\",\"version\":5,\"address\":\"870 Pine Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O11530130\",\"address\":\"870 Pine Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1576,
+        "generated_tokens": 86
+      },
+      {
+        "policy": "branch-3",
+        "task_id": "train-0051",
+        "sampling_seed": 2500072,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11530130\",\"version\":6,\"address\":\"870 Pine Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11530130\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1571,
+        "generated_tokens": 78
+      }
+    ]
+  },
+  {
+    "batch": 3,
+    "origin": {
+      "source_branch": 0,
+      "error_turn": 3,
+      "error": "version_conflict",
+      "prefix_length": 436
+    },
+    "advantages": [
+      -0.5,
+      -0.5,
+      0.5,
+      0.5
+    ],
+    "parent": {
+      "policy": "parent",
+      "task_id": "train-0039",
+      "sampling_seed": 3039042,
+      "actions": [
+        "{\"name\":\"search_order\",\"arguments\":{\"customer\":\"C10117\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11172955\",\"version\":4,\"address\":\"788 Cedar Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11172955\",\"version\":4,\"address\":\"788 Cedar Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}"
+      ],
+      "errors": [
+        null,
+        null,
+        "version_conflict",
+        null,
+        "version_conflict",
+        null
+      ],
+      "success": false,
+      "termination": "max_tool_calls",
+      "repeated_errors": 1,
+      "reward": -0.11,
+      "prefill_tokens": 2365,
+      "generated_tokens": 152
+    },
+    "branches": [
+      {
+        "policy": "branch-0",
+        "task_id": "train-0039",
+        "sampling_seed": 3500042,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11172955\",\"version\":4,\"address\":\"788 Cedar Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1568,
+        "generated_tokens": 78
+      },
+      {
+        "policy": "branch-1",
+        "task_id": "train-0039",
+        "sampling_seed": 3500052,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11172955\",\"version\":4,\"address\":\"788 Cedar Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1568,
+        "generated_tokens": 78
+      },
+      {
+        "policy": "branch-2",
+        "task_id": "train-0039",
+        "sampling_seed": 3500062,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11172955\",\"version\":3,\"address\":\"788 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O11172955\",\"address\":\"788 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1573,
+        "generated_tokens": 86
+      },
+      {
+        "policy": "branch-3",
+        "task_id": "train-0039",
+        "sampling_seed": 3500072,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11172955\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11172955\",\"version\":3,\"address\":\"788 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O11172955\",\"address\":\"788 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1573,
+        "generated_tokens": 86
+      }
+    ]
+  },
+  {
+    "batch": 4,
+    "origin": {
+      "source_branch": 0,
+      "error_turn": 3,
+      "error": "version_conflict",
+      "prefix_length": 436
+    },
+    "advantages": [
+      0.25,
+      0.25,
+      -0.75,
+      0.25
+    ],
+    "parent": {
+      "policy": "parent",
+      "task_id": "train-0079",
+      "sampling_seed": 4079042,
+      "actions": [
+        "{\"name\":\"search_order\",\"arguments\":{\"customer\":\"C10237\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O12371904\",\"version\":3,\"address\":\"508 Cedar Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O12371904\",\"version\":3,\"address\":\"508 Cedar Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}"
+      ],
+      "errors": [
+        null,
+        null,
+        "version_conflict",
+        null,
+        "version_conflict",
+        null
+      ],
+      "success": false,
+      "termination": "max_tool_calls",
+      "repeated_errors": 1,
+      "reward": -0.11,
+      "prefill_tokens": 2365,
+      "generated_tokens": 152
+    },
+    "branches": [
+      {
+        "policy": "branch-0",
+        "task_id": "train-0079",
+        "sampling_seed": 4500042,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O12371904\",\"version\":2,\"address\":\"508 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O12371904\",\"address\":\"508 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1573,
+        "generated_tokens": 86
+      },
+      {
+        "policy": "branch-1",
+        "task_id": "train-0079",
+        "sampling_seed": 4500052,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O12371904\",\"version\":2,\"address\":\"508 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O12371904\",\"address\":\"508 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1573,
+        "generated_tokens": 86
+      },
+      {
+        "policy": "branch-2",
+        "task_id": "train-0079",
+        "sampling_seed": 4500062,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O12371904\",\"version\":3,\"address\":\"508 Cedar Street\"}}",
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}"
+        ],
+        "errors": [
+          null,
+          "version_conflict",
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.03,
+        "prefill_tokens": 1568,
+        "generated_tokens": 78
+      },
+      {
+        "policy": "branch-3",
+        "task_id": "train-0079",
+        "sampling_seed": 4500072,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O12371904\"}}",
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O12371904\",\"version\":2,\"address\":\"508 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O12371904\",\"address\":\"508 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.97,
+        "prefill_tokens": 1573,
+        "generated_tokens": 86
+      }
+    ]
+  },
+  {
+    "batch": 7,
+    "origin": {
+      "source_branch": 3,
+      "error_turn": 3,
+      "error": "invalid_argument",
+      "prefix_length": 441
+    },
+    "advantages": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "parent": {
+      "policy": "parent",
+      "task_id": "train-0022",
+      "sampling_seed": 7022072,
+      "actions": [
+        "{\"name\":\"search_order\",\"arguments\":{\"customer\":\"C10066\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O10660369\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"917 Cedar Street\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"CN 917 Cedar Street\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"CN 917 Cedar Street\"}}",
+        "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O10660369\",\"address\":\"CN 917 Cedar Street\"}}"
+      ],
+      "errors": [
+        null,
+        null,
+        "invalid_argument",
+        "invalid_argument",
+        "invalid_argument",
+        null
+      ],
+      "success": false,
+      "termination": "max_tool_calls",
+      "repeated_errors": 1,
+      "reward": -0.11,
+      "prefill_tokens": 2357,
+      "generated_tokens": 178
+    },
+    "branches": [
+      {
+        "policy": "branch-0",
+        "task_id": "train-0022",
+        "sampling_seed": 7500042,
+        "actions": [
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"CN:917 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O10660369\",\"address\":\"CN:917 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.98,
+        "prefill_tokens": 961,
+        "generated_tokens": 68
+      },
+      {
+        "policy": "branch-1",
+        "task_id": "train-0022",
+        "sampling_seed": 7500052,
+        "actions": [
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"CN:917 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O10660369\",\"address\":\"CN:917 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.98,
+        "prefill_tokens": 961,
+        "generated_tokens": 68
+      },
+      {
+        "policy": "branch-2",
+        "task_id": "train-0022",
+        "sampling_seed": 7500062,
+        "actions": [
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"CN:917 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O10660369\",\"address\":\"CN:917 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.98,
+        "prefill_tokens": 961,
+        "generated_tokens": 68
+      },
+      {
+        "policy": "branch-3",
+        "task_id": "train-0022",
+        "sampling_seed": 7500072,
+        "actions": [
+          "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O10660369\",\"version\":7,\"address\":\"CN:917 Cedar Street\"}}",
+          "{\"name\":\"verify_order\",\"arguments\":{\"order_id\":\"O10660369\",\"address\":\"CN:917 Cedar Street\"}}"
+        ],
+        "errors": [
+          null,
+          null
+        ],
+        "success": true,
+        "termination": "verified",
+        "repeated_errors": 0,
+        "reward": 0.98,
+        "prefill_tokens": 961,
+        "generated_tokens": 68
+      }
+    ]
+  },
+  {
+    "batch": 11,
+    "origin": {
+      "source_branch": 2,
+      "error_turn": 5,
+      "error": "version_conflict",
+      "prefix_length": 632
+    },
+    "advantages": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "parent": {
+      "policy": "parent",
+      "task_id": "train-0044",
+      "sampling_seed": 11044062,
+      "actions": [
+        "{\"name\":\"search_order\",\"arguments\":{\"customer\":\"C10132\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11322294\"}}",
+        "I notice the order O11322294 is for a \"mug\", not a \"chair\". Let me check the order for the chair item.\n\n{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}",
+        "{\"name\":\"update_order\",\"arguments\":{\"order_id\":\"O11320115\",\"version\":9,\"address\":\"12 Pine Street\"}}",
+        "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}"
+      ],
+      "errors": [
+        null,
+        null,
+        "invalid_format",
+        null,
+        "version_conflict",
+        null
+      ],
+      "success": false,
+      "termination": "max_tool_calls",
+      "repeated_errors": 0,
+      "reward": -0.06,
+      "prefill_tokens": 2451,
+      "generated_tokens": 175
+    },
+    "branches": [
+      {
+        "policy": "branch-0",
+        "task_id": "train-0044",
+        "sampling_seed": 11500042,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}"
+        ],
+        "errors": [
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.01,
+        "prefill_tokens": 632,
+        "generated_tokens": 22
+      },
+      {
+        "policy": "branch-1",
+        "task_id": "train-0044",
+        "sampling_seed": 11500052,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}"
+        ],
+        "errors": [
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.01,
+        "prefill_tokens": 632,
+        "generated_tokens": 22
+      },
+      {
+        "policy": "branch-2",
+        "task_id": "train-0044",
+        "sampling_seed": 11500062,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}"
+        ],
+        "errors": [
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.01,
+        "prefill_tokens": 632,
+        "generated_tokens": 22
+      },
+      {
+        "policy": "branch-3",
+        "task_id": "train-0044",
+        "sampling_seed": 11500072,
+        "actions": [
+          "{\"name\":\"get_order\",\"arguments\":{\"order_id\":\"O11320115\"}}"
+        ],
+        "errors": [
+          null
+        ],
+        "success": false,
+        "termination": "max_tool_calls",
+        "repeated_errors": 0,
+        "reward": -0.01,
+        "prefill_tokens": 632,
+        "generated_tokens": 22
+      }
+    ]
+  }
+]

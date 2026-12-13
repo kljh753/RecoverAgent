@@ -1,0 +1,25 @@
+model: Qwen/Qwen3.5-4B
+seed: 42
+tasks:
+  train: 100
+  test: 50
+rollout:
+  max_tool_calls: 6
+  max_assistant_tokens: 256
+  max_sequence_tokens: 8192
+  temperature: 0.8
+  enable_thinking: false
+
+# Two-step smoke run. Use scripts.train --recovery to enable resampling.
+training:
+  lora_rank: 16
+  learning_rate: 1.0e-5
+  group_size: 4
+  groups_per_batch: 4
+  recovery_enabled: false
+  recovery_group_size: 4
+  recovery_sampling_ratio: 0.25
+  prefer_no_pending_fault: true
+  ppo_clip: 0.2
+  steps: 2
+  max_empty_batches: 3

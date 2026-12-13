@@ -1,0 +1,18 @@
+[project]
+name = "recoveragent"
+version = "0.1.0"
+description = "Stateful order tool rollouts for recovery experiments with PyTRIO"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "numpy>=2",
+    "pytrio==0.2.12",
+    "pyyaml>=6.0",
+    "swanlab>=0.6",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

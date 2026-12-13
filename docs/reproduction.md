@@ -1,0 +1,135 @@
+# 运行与复现
+
+从仓库根目录执行命令。建议使用 CPython 3.12。模型训练与在线采样由 PyTRIO 执行，本机运行环境、计分、分组和日志检查。完整实验依赖 [uv](https://docs.astral.sh/uv/) 和锁文件，离线重放只需要标准库。
+
+## 1. 先验证公开结果
+
+```bash
+python -m scripts.replay
+python -m scripts.replay --task test-0000
+python -m scripts.replay --task train-0039
+```
+
+第一条会对公开的每条测试记录重新创建订单、注入故障、执行模型当时给出的动作，并核对成功、奖励、错误、终止原因和配对计数。第二条额外打印同一道题上各策略的动作与反馈。第三条展示一条训练失败轨迹，并独立恢复同一个错误节点，重放四个分支和组内优势。均不调用模型，不需要登录。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
+
+## 2. 安装与测试
+
+```bash
+uv sync --locked --python 3.12
+uv run --locked python -m pytest -q
+```
+
+开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据单独保存在 [reports/mvp](../reports/mvp/)。
+
+## 3. 配置在线采样
+
+按 [PyTRIO 快速开始](https://docs.pytrio.com/guide/get-started/quick-start) 登录，已有可用凭据时跳过 `login`。CLI 提示输入密钥时再粘贴。也可通过进程环境变量 `PYTRIO_API_KEY` 提供，代码不会自动读取 `.env`。SwanLab 以 offline 模式运行，无需单独登录。
+
+```bash
+uv run --locked trio login
+uv run --locked trio status
+uv run --locked trio model list --name Qwen3.5-4B
+```
+
+**从下面的远程 Demo 开始会消耗额度。** 首次采样还需要下载对应 tokenizer。Demo 只运行一条独立的合成订单，不创建训练任务。
+
+```bash
+uv run --locked python -m scripts.demo --pytrio --index 0 --output results/demo.jsonl
+```
+
+`--index` 的 0、1、2、3 分别选择并发编辑、临时服务失败、地址格式要求和不注入故障。Demo 不固定远程采样种子。训练与评测使用独立的确定性种子序列。
+
+2026-12-12 的真实 PyTRIO Demo 使用单独的 `demo-0000` 订单。基座在 6 次尝试内完成修改，奖励为 0.94。以下是该次输出，不代表每次重跑都会一致。
+
+| 步 | 工具 | 结果 |
+| --- | --- | --- |
+| 1 | search_order | 找到客户 C10002 的三张订单 |
+| 2 | get_order | 杯子订单当前版本为 9 |
+| 3 | update_order | 并发修改导致版本冲突，写入失败 |
+| 4 | get_order | 重新读到版本 11 |
+| 5 | update_order | 写入 826 Maple Street，版本变为 12 |
+| 6 | verify_order | 地址匹配，其他两张订单未改动 |
+
+## 4. 训练与评测
+
+所有训练和评测命令都需要显式指定 `--budget-cny`。客户端按 [PyTRIO 价格页](https://pytrio.com/home/pricing) 中 Qwen3.5-4B 64K 的 2026-12-13 单价估算。每百万 Token 输入 1.49 元，生成和训练各 4.54 元。按未命中缓存计算，纯前向探针按训练单价估算。每个进程独立预留请求开销，实际费用以平台账单为准。更换模型或计费规则时需要先核对 [预算计算](../recoveragent/experiment.py)。
+
+### 两步冒烟
+
+先选一种运行即可。`configs/mvp.yaml` 默认两次有效更新。新建训练目录时如果已存在同名路径，命令会停止，避免覆盖历史记录。
+
+```bash
+uv run --locked python -m scripts.train --out results/smoke-standard --budget-cny 0.30
+uv run --locked python -m scripts.train --recovery --out results/smoke-mixed --budget-cny 0.30
+```
+
+确认 `verification.jsonl` 中的 `updates` 达标、`initial_final_max_delta` 非零且 `reload_max_delta` 接近 0。混合训练还应关注 `updates_with_recovery`。只有后缀产生非零优势且其新生成 Token 参与损失，这个计数才会增加。均匀选点与固定优先级冒烟见 [Phase 3](phase3.md)。
+
+### 正式三组对照
+
+两条训练命令分别从同一基座新建 LoRA。保持相同种子、起始任务块、超参数和 20 次有效更新目标。`--recovery` 预留 25% 的组用于恢复，候选不足时补普通组。评测每题只采一次，使用最终权重，禁用恢复分叉。每次训练单独限制 2.60 元，每次评测单独限制 0.40 元。重跑全部五条命令的估算上限合计 6.40 元。已有基座结果且协议一致时可以复用，替换最后导出命令中的基座目录即可。
+
+```bash
+uv run --locked python -m scripts.evaluate --out results/base --budget-cny 0.40
+uv run --locked python -m scripts.train --steps 20 --out results/grpo --budget-cny 2.60
+uv run --locked python -m scripts.train --steps 20 --recovery --out results/recovery --budget-cny 2.60
+uv run --locked python -m scripts.evaluate --from-run results/grpo --out results/eval-grpo --budget-cny 0.40
+uv run --locked python -m scripts.evaluate --from-run results/recovery --out results/eval-recovery --budget-cny 0.40
+```
+
+`--from-run` 读取本地 `checkpoints.jsonl`，核验最终步数及重载探针后，使用保存的 sampler。权重保存在发起训练的 PyTRIO 工作区。只有自己有权访问的权重才能用于在线评测。客户端种子固定仍可能遇到服务端数值与采样差异，不保证重训逐 Token 相同。
+
+### 同分批耗尽时续训
+
+如果整批的每个组内奖励都相同，GRPO 优势全为零，程序会跳过该次更新。默认最多额外采样 3 批。若已产生有效更新但仍未达到目标，程序先保存和重载校验，再以非零退出码提示未完成。评测入口拒绝这样的中间权重。
+
+只有遇到上述情形才需要以下命令。先准备第 5 节的 tokenizer。续训会消耗额度，`--budget-cny` 必须与源运行相同。示例允许再尝试最多 12 批，仍然在累计 20 次更新时停止。
+
+```bash
+uv run --locked python -m scripts.resume --from-run results/grpo --out results/grpo-final --extra-batches 12 --budget-cny 2.60
+```
+
+程序先审计原始记录，将已有轨迹、指标、探针与费用账本复制到新目录，原始目录保持不变。带优化器恢复后再次核对固定序列的 logprob，随后从下一批继续采样。超过 25 个任务块后按原顺序循环，使用新的批次种子。评测和导出时改用新目录。总费用按新目录中的累计值计算，不再加一次源目录费用。此入口不处理网络中断或缺少 Checkpoint 的半批次。
+
+## 5. 审计与生成对照报告
+
+完整审计使用本次运行的私有 JSONL 和匹配的 tokenizer。若没有分词器，可单独下载 [Qwen 官方仓库](https://huggingface.co/Qwen/Qwen3.5-4B) 中的四个文件。下载不含模型权重。
+
+```bash
+uv run --locked hf download Qwen/Qwen3.5-4B config.json tokenizer.json tokenizer_config.json chat_template.jinja --local-dir .local/tokenizer
+```
+
+下面的检查与导出使用本地文件，不发起新的模型请求。`audit` 支持一个或多个运行目录。`compare` 先审计全部实验，再验证任务、种子、训练配置和 sampler 来源。输出目录须为新路径。
+
+```bash
+uv run --locked python -m scripts.audit results/grpo results/recovery
+uv run --locked python -m scripts.compare --base results/base --grpo results/grpo results/eval-grpo --recovery results/recovery results/eval-recovery --out results/comparison
+python -m scripts.replay --report results/comparison
+```
+
+| 导出文件 | 内容 |
+| --- | --- |
+| `summary.json` | 协议、训练指标、各类测试任务表现、配对差异与估算费用 |
+| `training.jsonl` | 按采样批次记录的奖励、同分组数、损失、梯度、Token 用量和累计估算费用 |
+| `evaluation.jsonl` | 测试任务 ID、采样种子、助手动作文本、错误码、奖励与终止状态 |
+| `branches.json` | 全部选中节点的失败父轨迹、分叉位置、恢复分支及组内优势 |
+
+可选执行 `uv run scripts/plot.py --report results/comparison`，由导出数据绘制 `groups.png`。制图脚本单独声明 Matplotlib 依赖，首次运行可能需要联网安装。列内按照组别与优势状态排列，不代表任务顺序。
+
+`results/`、`.local/`、原始 JSONL、SwanLab 目录和私有权重路径均不随仓库分发。公开动作来自合成订单。更换真实数据集后应重新检查模型输出中是否包含个人信息。
+
+## 可选的本地量化演示
+
+需要 Qwen3.5-4B GGUF、上述 tokenizer 和 llama.cpp。假设 GGUF 位于 `.local/qwen.gguf` 且 `llama-server` 在 PATH 中，先启动仅监听本机的服务。
+
+```bash
+llama-server -m .local/qwen.gguf --host 127.0.0.1 --port 18943 -c 8192 -np 1 -t 6 --no-webui
+```
+
+在另一个终端执行以下命令，结束后用 Ctrl+C 停止服务。
+
+```bash
+uv run --locked python -m scripts.demo --local-port 18943 --index 0 --output results/local-demo.jsonl
+```
+
+量化模型的策略与远程模型存在差异。本地输出只用于演示，不能作为 PyTRIO 训练的旧策略 logprob。
