@@ -14,7 +14,7 @@ from recoveragent.advantages import group_advantages
 from recoveragent.experiment import sampling_seed, summarize
 from recoveragent.recovery import recovery_slots, select_points
 from recoveragent.rollout import Generation, rollout
-from recoveragent.tasks import make_tasks
+from recoveragent.tasks import evaluation_tasks, make_tasks
 from recoveragent.trainer import build_datum, recovery_metrics, training_batches
 
 
@@ -38,10 +38,9 @@ def replay(row, task, tokenizer, options, point=None):
 
 def replay_batch(rows, tasks, tokenizer, cfg, training):
     """Reconstruct the selected points from normal actions, never from suffix logprobs."""
-    settings = cfg["training"]
     options = cfg["rollout"].copy()
     options.pop("temperature")
-    size = settings["group_size"] if training else 1
+    size = cfg["training"]["group_size"] if training else 1
     batch = rows[0]["batch"]
     normal, recovered = [], []
     suffixes = [row for row in rows if "origin" in row]
@@ -58,6 +57,7 @@ def replay_batch(rows, tasks, tokenizer, cfg, training):
             raise ValueError("Recovery is not permitted during evaluation")
         return normal, recovered, 0
 
+    settings = cfg["training"]
     slots = recovery_slots(settings)
     initial_count = (settings["groups_per_batch"] - slots) * size
     points, candidates = select_points(normal[:initial_count], cfg, batch)
@@ -119,8 +119,8 @@ def audit(root: Path, tokenizer, *, allow_short=False):
     cfg = run["config"]
     metrics = read("metrics")
     training = "updates" in metrics[0]
-    split = "train" if training else "test"
-    tasks = {t.task_id: t for t in make_tasks(split, cfg["tasks"][split], cfg["seed"])}
+    dataset = make_tasks("train", cfg["tasks"]["train"], cfg["seed"]) if training else evaluation_tasks(cfg)
+    tasks = {t.task_id: t for t in dataset}
     rows = defaultdict(list)
     for row in read("rollouts"):
         rows[row["batch"]].append(row)
@@ -139,7 +139,7 @@ def audit(root: Path, tokenizer, *, allow_short=False):
         traces, recovered, candidates = replay_batch(batch_rows, tasks, tokenizer, cfg, training)
         all_traces.extend(traces + recovered)
         if not training and [t.task.task_id for t in traces] != list(tasks):
-            raise ValueError("Test set coverage mismatch")
+            raise ValueError("Evaluation set coverage mismatch")
         if not summarize(traces).items() <= logged.items():
             raise ValueError("Metric mismatch")
         if training:

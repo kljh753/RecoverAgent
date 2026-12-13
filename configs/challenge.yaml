@@ -1,0 +1,13 @@
+# Frozen policy evaluation only. Each customer generates 2 x 2 x 2 matched tasks.
+suite: challenge
+model: Qwen/Qwen3.5-4B
+seed: 314159
+tasks:
+  dev: 2
+  test: 8
+rollout:
+  max_tool_calls: 12
+  max_assistant_tokens: 256
+  max_sequence_tokens: 8192
+  temperature: 0.8
+  enable_thinking: false

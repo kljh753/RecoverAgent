@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Callable
 
 from .environment import OrderEnv, Snapshot
-from .protocol import SYSTEM, Call, error, parse_call
+from .protocol import STRICT_SYSTEM, SYSTEM, Call, error, parse_call
 from .recovery import Origin, RecoveryPoint
 from .reward import reward
 from .tasks import Task
@@ -111,7 +111,8 @@ def rollout(task: Task, tokenizer, sample: Callable[[list[int], int], Generation
     if min(max_tool_calls, max_assistant_tokens, max_sequence_tokens) < 1:
         raise ValueError("Rollout budgets must be positive")
     trace = Trajectory(task)
-    initial = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": task.instruction}]
+    initial = [{"role": "system", "content": STRICT_SYSTEM if task.strict else SYSTEM},
+               {"role": "user", "content": task.instruction}]
     if point is None:
         env = OrderEnv(task)
         prompt = tokenizer.apply_chat_template(initial, tokenize=False, add_generation_prompt=True,
@@ -150,7 +151,7 @@ def rollout(task: Task, tokenizer, sample: Callable[[list[int], int], Generation
         snapshot = None if obs["ok"] else env.snapshot()
         trace.steps.append(Step(start, len(trace.tokens), text, output.stop_reason,
                                 call, obs, repeated, snapshot))
-        if obs.get("matches"):
+        if env.finished(obs):
             trace.termination = "verified"
             break
         if turn + 1 == max_tool_calls:

@@ -7,7 +7,7 @@ from itertools import batched
 from random import Random
 from typing import TYPE_CHECKING
 
-from .environment import Snapshot
+from .environment import OrderEnv, Snapshot
 from .protocol import SCHEMAS
 
 if TYPE_CHECKING:
@@ -44,16 +44,6 @@ def recovery_slots(settings: dict) -> int:
     return int(slots)
 
 
-def _min_writes(state: Snapshot) -> int:
-    """Lower bound only. No actions or ground-truth hints are passed to the model."""
-    task = state.task
-    expected = {o.order_id: o.address for o in task.orders}
-    expected[task.target_id] = task.destination
-    wrong = {o.order_id for o in state.orders if o.address != expected[o.order_id]}
-    pending = task.target_id in wrong and state.pending_fault in {"temporary", "conflict"}
-    return len(wrong) + int(pending)
-
-
 def first_error(trace: Trajectory, branch: int, max_tool_calls: int) -> RecoveryPoint | None:
     """Keep the first viable tool error, without copying any future action or score."""
     if not trace.task.task_id.startswith("train-") or trace.origin is not None or trace.success:
@@ -65,7 +55,7 @@ def first_error(trace: Trajectory, branch: int, max_tool_calls: int) -> Recovery
             continue
         if state.task != trace.task:
             raise ValueError("Snapshot belongs to a different task")
-        if not 0 < _min_writes(state) <= max_tool_calls - turn:
+        if not 0 < OrderEnv.restore(state).min_remaining_calls() <= max_tool_calls - turn:
             continue
         # This is the exact next prompt including the error observation and assistant header.
         end = trace.steps[turn].start

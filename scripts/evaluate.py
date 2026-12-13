@@ -9,7 +9,7 @@ import pytrio as trio
 import swanlab
 
 from recoveragent.experiment import collect, log_metrics, start_run, summarize
-from recoveragent.tasks import make_tasks
+from recoveragent.tasks import evaluation_tasks
 
 
 def saved_sampler(directory: Path) -> str:
@@ -38,6 +38,8 @@ def main():
     parser.add_argument("--config", type=Path, default=Path("configs/mvp.yaml"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--budget-cny", type=float, required=True)
+    parser.add_argument("--split", choices=("dev", "test"), default="test",
+                        help="The challenge provides independent development and test scenarios")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--sampler-path")
     source.add_argument("--from-run", type=Path, help="Training directory with a verified sampler")
@@ -45,9 +47,10 @@ def main():
     path = saved_sampler(args.from_run) if args.from_run else args.sampler_path
     if path is not None and not path.strip():
         parser.error("Empty sampler path")
-    cfg, meter = start_run(args.config, args.out, args.budget_cny, args.out.name)
+    cfg, meter = start_run(args.config, args.out, args.budget_cny, args.out.name,
+                           evaluation_split=args.split)
     try:
-        tasks = make_tasks("test", cfg["tasks"]["test"], cfg["seed"])
+        tasks = evaluation_tasks(cfg)
         client = trio.ServiceClient().create_sampling_client(
             base_model=cfg["model"], model_path=path)
         traces = []

@@ -15,34 +15,73 @@ class Snapshot:
     rng_state: tuple
 
 
+@dataclass(frozen=True)
+class ChallengeSnapshot(Snapshot):
+    later_faults: tuple[str, ...]
+    verified: tuple[str, ...]
+
+
 class OrderEnv:
     def __init__(self, task: Task):
         self.task = task
         self.orders = {o.order_id: o for o in task.orders}
-        self.pending_fault = task.fault
+        self.targets = task.targets
+        self.remaining_faults = task.fault_plan
+        self.verified = set()
         self.rng = Random(task.seed)
 
+    @property
+    def pending_fault(self) -> str:
+        return self.remaining_faults[0] if self.remaining_faults else "none"
+
     def snapshot(self) -> Snapshot:
-        return Snapshot(self.task, tuple(self.orders.values()), self.pending_fault,
-                        self.rng.getstate())
+        common = self.task, tuple(self.orders.values()), self.pending_fault, self.rng.getstate()
+        if self.task.strict:
+            return ChallengeSnapshot(*common, self.remaining_faults[1:], tuple(sorted(self.verified)))
+        return Snapshot(*common)  # Keep the original MVP JSONL schema.
 
     @classmethod
     def restore(cls, state: Snapshot) -> "OrderEnv":
         env = cls(state.task)
         env.orders = {o.order_id: o for o in state.orders}
-        env.pending_fault = state.pending_fault
+        env.remaining_faults = () if state.pending_fault == "none" else (state.pending_fault,)
+        if env.task.strict != isinstance(state, ChallengeSnapshot):
+            raise ValueError("Snapshot does not match task protocol")
+        if isinstance(state, ChallengeSnapshot):
+            env.remaining_faults += state.later_faults
+            env.verified = set(state.verified)
         env.rng.setstate(state.rng_state)
         return env
 
     @property
+    def protected_ok(self) -> bool:
+        # A successful write changes the version even if the address is later restored.
+        return all((self.orders[o.order_id] == o if self.task.strict
+                    else self.orders[o.order_id].address == o.address)
+                   for o in self.task.orders if o.order_id not in self.targets)
+
+    @property
+    def correct_targets(self) -> int:
+        return sum(self.orders[key].address == dest for key, dest in self.targets.items())
+
+    @property
     def success(self) -> bool:
-        return all(
-            self.orders[initial.order_id].address == (
-                self.task.destination if initial.order_id == self.task.target_id
-                else initial.address
-            )
-            for initial in self.task.orders
-        )
+        return (self.protected_ok and self.correct_targets == len(self.targets)
+                and (not self.task.strict or self.verified == self.targets.keys()))
+
+    def finished(self, observation: dict) -> bool:
+        return bool(observation.get("matches") and (
+            not self.task.strict or self.verified == self.targets.keys()))
+
+    def min_remaining_calls(self) -> int:
+        """Optimistic lower bound. A protected write is irreversible in strict tasks."""
+        if self.task.strict and not self.protected_ok:
+            return 0
+        expected = {order.order_id: order.address for order in self.task.orders} | self.targets
+        wrong = {key for key, address in expected.items() if self.orders[key].address != address}
+        forced = sum(f in {"conflict", "temporary"} for f in self.remaining_faults)
+        checks = len(self.targets.keys() - self.verified) if self.task.strict else 0
+        return len(wrong) + (forced if self.task.target_id in wrong else 0) + checks
 
     def execute(self, call: Call) -> dict:
         try:
@@ -63,7 +102,10 @@ class OrderEnv:
         if not address:
             return error("invalid_argument", "Missing street address")
         if call.name == "verify_order":
-            return {"ok": True, "matches": order.address == address}
+            matches = order.address == address
+            if self.task.strict and matches and self.targets.get(order.order_id) == address:
+                self.verified.add(order.order_id)
+            return {"ok": True, "matches": matches}
 
         if args["version"] != order.version:
             return error("version_conflict", "Stale version")
@@ -71,12 +113,15 @@ class OrderEnv:
             # A regional input constraint persists until a valid address is supplied.
             if self.pending_fault == "argument" and not args["address"].startswith("CN:"):
                 return error("invalid_argument", "Regional address format requires CN: before the street")
-            fault, self.pending_fault = self.pending_fault, "none"
+            fault = self.pending_fault
+            self.remaining_faults = self.remaining_faults[1:]
             if fault == "temporary":
                 return error("temporary_failure", "Service temporarily unavailable. No write occurred.")
             if fault == "conflict":
+                self.verified.discard(order.order_id)
                 self.orders[order.order_id] = replace(order, version=order.version + self.rng.randint(1, 3))
                 return error("version_conflict", "Concurrent edit invalidated this version")
+        self.verified.discard(order.order_id)
         updated = replace(order, address=address, version=order.version + 1)
         self.orders[order.order_id] = updated
         return {"ok": True, "order_id": order.order_id, "version": updated.version}

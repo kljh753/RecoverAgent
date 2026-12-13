@@ -21,6 +21,15 @@ class Task:
     destination: str
     fault: str
     seed: int
+    strict = False
+
+    @property
+    def targets(self) -> dict[str, str]:
+        return {self.target_id: self.destination}
+
+    @property
+    def fault_plan(self) -> tuple[str, ...]:
+        return () if self.fault == "none" else (self.fault,)
 
     @property
     def instruction(self) -> str:
@@ -49,3 +58,14 @@ def make_tasks(split: str, count: int, seed: int = 42) -> list[Task]:
         tasks.append(Task(f"{split}-{i:04}", orders, rng.choice(orders).order_id,
                           dest, fault, rng.getrandbits(64)))
     return tasks
+
+
+def evaluation_tasks(cfg: dict) -> list[Task]:
+    if cfg.get("suite") == "challenge":
+        from .challenge import challenge_tasks
+
+        split = cfg["evaluation_split"]
+        if split not in {"dev", "test"}:
+            raise ValueError("Training cases cannot be used for evaluation")
+        return challenge_tasks(split, cfg["tasks"][split], cfg["seed"])
+    return make_tasks("test", cfg["tasks"]["test"], cfg["seed"])

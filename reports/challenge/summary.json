@@ -1,0 +1,668 @@
+{
+  "protocol": {
+    "suite": "challenge",
+    "model": "Qwen/Qwen3.5-4B",
+    "seed": 314159,
+    "tasks": {
+      "dev": 2,
+      "test": 8
+    },
+    "rollout": {
+      "max_tool_calls": 12,
+      "max_assistant_tokens": 256,
+      "max_sequence_tokens": 8192,
+      "temperature": 0.8,
+      "enable_thinking": false
+    }
+  },
+  "protocol_sha256": "b36b99dd80adfe19e32edf9e1f267d72cc1f8cea50b68fdd78563c6934164474",
+  "development": {
+    "base": {
+      "episodes": 16,
+      "successes": 14,
+      "verified_successes": 14,
+      "error_episodes": 16,
+      "recovered": 14,
+      "repeated_errors": 2,
+      "tool_calls": 151,
+      "state_correct": 14,
+      "missing_verification": 0,
+      "protected_violations": 0,
+      "requested_targets": 24,
+      "correct_targets": 21,
+      "verified_targets": 20,
+      "faults_scheduled": 24,
+      "faults_triggered": 24,
+      "terminations": {
+        "verified": 14,
+        "max_tool_calls": 2
+      },
+      "errors": {
+        "temporary_failure": 12,
+        "version_conflict": 16
+      },
+      "prefill_tokens": 93373,
+      "generated_tokens": 4006,
+      "estimated_cny": 0.15731301,
+      "cells": {
+        "single-one-direct": {
+          "successes": 2,
+          "episodes": 2,
+          "state_correct": 2
+        },
+        "single-one-alternate": {
+          "successes": 2,
+          "episodes": 2,
+          "state_correct": 2
+        },
+        "single-chain-direct": {
+          "successes": 2,
+          "episodes": 2,
+          "state_correct": 2
+        },
+        "single-chain-alternate": {
+          "successes": 2,
+          "episodes": 2,
+          "state_correct": 2
+        },
+        "multi-one-direct": {
+          "successes": 2,
+          "episodes": 2,
+          "state_correct": 2
+        },
+        "multi-one-alternate": {
+          "successes": 1,
+          "episodes": 2,
+          "state_correct": 1
+        },
+        "multi-chain-direct": {
+          "successes": 2,
+          "episodes": 2,
+          "state_correct": 2
+        },
+        "multi-chain-alternate": {
+          "successes": 1,
+          "episodes": 2,
+          "state_correct": 1
+        }
+      },
+      "templates": {
+        "direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "desk": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 6
+        }
+      },
+      "customers": {
+        "4000": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 6
+        },
+        "4001": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        }
+      },
+      "factor_effects": {
+        "single_to_multi": {
+          "pairs": 8,
+          "before": 8,
+          "after": 6,
+          "lost": 2,
+          "gained": 0,
+          "delta_pp": -25.0
+        },
+        "one_to_chain": {
+          "pairs": 8,
+          "before": 7,
+          "after": 7,
+          "lost": 0,
+          "gained": 0,
+          "delta_pp": 0.0
+        },
+        "direct_to_alternate": {
+          "pairs": 8,
+          "before": 8,
+          "after": 6,
+          "lost": 2,
+          "gained": 0,
+          "delta_pp": -25.0
+        }
+      }
+    }
+  },
+  "evaluation": {
+    "base": {
+      "episodes": 64,
+      "successes": 50,
+      "verified_successes": 50,
+      "error_episodes": 64,
+      "recovered": 50,
+      "repeated_errors": 33,
+      "tool_calls": 606,
+      "state_correct": 53,
+      "missing_verification": 3,
+      "protected_violations": 0,
+      "requested_targets": 96,
+      "correct_targets": 78,
+      "verified_targets": 75,
+      "faults_scheduled": 96,
+      "faults_triggered": 83,
+      "terminations": {
+        "verified": 50,
+        "max_tool_calls": 14
+      },
+      "errors": {
+        "version_conflict": 103,
+        "temporary_failure": 42,
+        "not_found": 1,
+        "invalid_format": 2,
+        "invalid_argument": 2
+      },
+      "prefill_tokens": 374009,
+      "generated_tokens": 16433,
+      "estimated_cny": 0.63187923,
+      "cells": {
+        "single-one-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-one-alternate": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "single-chain-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-chain-alternate": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "multi-one-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "multi-one-alternate": {
+          "successes": 4,
+          "episodes": 8,
+          "state_correct": 4
+        },
+        "multi-chain-direct": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "multi-chain-alternate": {
+          "successes": 2,
+          "episodes": 8,
+          "state_correct": 3
+        }
+      },
+      "templates": {
+        "direct": {
+          "successes": 30,
+          "episodes": 32,
+          "state_correct": 32
+        },
+        "ticket": {
+          "successes": 9,
+          "episodes": 16,
+          "state_correct": 9
+        },
+        "letter": {
+          "successes": 11,
+          "episodes": 16,
+          "state_correct": 12
+        }
+      },
+      "customers": {
+        "6000": {
+          "successes": 5,
+          "episodes": 8,
+          "state_correct": 6
+        },
+        "6001": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "6002": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 6
+        },
+        "6003": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 6
+        },
+        "6004": {
+          "successes": 3,
+          "episodes": 8,
+          "state_correct": 4
+        },
+        "6005": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6006": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6007": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        }
+      },
+      "factor_effects": {
+        "single_to_multi": {
+          "pairs": 32,
+          "before": 30,
+          "after": 20,
+          "lost": 10,
+          "gained": 0,
+          "delta_pp": -31.25
+        },
+        "one_to_chain": {
+          "pairs": 32,
+          "before": 27,
+          "after": 23,
+          "lost": 4,
+          "gained": 0,
+          "delta_pp": -12.5
+        },
+        "direct_to_alternate": {
+          "pairs": 32,
+          "before": 30,
+          "after": 20,
+          "lost": 10,
+          "gained": 0,
+          "delta_pp": -31.25
+        }
+      }
+    },
+    "grpo": {
+      "episodes": 64,
+      "successes": 62,
+      "verified_successes": 62,
+      "error_episodes": 64,
+      "recovered": 62,
+      "repeated_errors": 10,
+      "tool_calls": 537,
+      "state_correct": 62,
+      "missing_verification": 0,
+      "protected_violations": 1,
+      "requested_targets": 96,
+      "correct_targets": 94,
+      "verified_targets": 94,
+      "faults_scheduled": 96,
+      "faults_triggered": 96,
+      "terminations": {
+        "verified": 62,
+        "max_tool_calls": 2
+      },
+      "errors": {
+        "temporary_failure": 48,
+        "version_conflict": 48,
+        "invalid_argument": 4
+      },
+      "prefill_tokens": 308878,
+      "generated_tokens": 15286,
+      "estimated_cny": 0.52962666,
+      "cells": {
+        "single-one-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-one-alternate": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-chain-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-chain-alternate": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "multi-one-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "multi-one-alternate": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "multi-chain-direct": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "multi-chain-alternate": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        }
+      },
+      "templates": {
+        "direct": {
+          "successes": 31,
+          "episodes": 32,
+          "state_correct": 31
+        },
+        "ticket": {
+          "successes": 15,
+          "episodes": 16,
+          "state_correct": 15
+        },
+        "letter": {
+          "successes": 16,
+          "episodes": 16,
+          "state_correct": 16
+        }
+      },
+      "customers": {
+        "6000": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "6001": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6002": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6003": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6004": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6005": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "6006": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6007": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        }
+      },
+      "factor_effects": {
+        "single_to_multi": {
+          "pairs": 32,
+          "before": 32,
+          "after": 30,
+          "lost": 2,
+          "gained": 0,
+          "delta_pp": -6.25
+        },
+        "one_to_chain": {
+          "pairs": 32,
+          "before": 32,
+          "after": 30,
+          "lost": 2,
+          "gained": 0,
+          "delta_pp": -6.25
+        },
+        "direct_to_alternate": {
+          "pairs": 32,
+          "before": 31,
+          "after": 31,
+          "lost": 1,
+          "gained": 1,
+          "delta_pp": 0.0
+        }
+      }
+    },
+    "recovery": {
+      "episodes": 64,
+      "successes": 56,
+      "verified_successes": 56,
+      "error_episodes": 64,
+      "recovered": 56,
+      "repeated_errors": 10,
+      "tool_calls": 556,
+      "state_correct": 58,
+      "missing_verification": 2,
+      "protected_violations": 2,
+      "requested_targets": 96,
+      "correct_targets": 91,
+      "verified_targets": 89,
+      "faults_scheduled": 96,
+      "faults_triggered": 96,
+      "terminations": {
+        "verified": 57,
+        "max_tool_calls": 7
+      },
+      "errors": {
+        "temporary_failure": 48,
+        "version_conflict": 48,
+        "invalid_format": 2,
+        "invalid_argument": 4
+      },
+      "prefill_tokens": 327057,
+      "generated_tokens": 15080,
+      "estimated_cny": 0.55577813,
+      "cells": {
+        "single-one-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-one-alternate": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-chain-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "single-chain-alternate": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "multi-one-direct": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "multi-one-alternate": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "multi-chain-direct": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 6
+        },
+        "multi-chain-alternate": {
+          "successes": 4,
+          "episodes": 8,
+          "state_correct": 6
+        }
+      },
+      "templates": {
+        "direct": {
+          "successes": 30,
+          "episodes": 32,
+          "state_correct": 30
+        },
+        "ticket": {
+          "successes": 12,
+          "episodes": 16,
+          "state_correct": 12
+        },
+        "letter": {
+          "successes": 14,
+          "episodes": 16,
+          "state_correct": 16
+        }
+      },
+      "customers": {
+        "6000": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 6
+        },
+        "6001": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6002": {
+          "successes": 5,
+          "episodes": 8,
+          "state_correct": 5
+        },
+        "6003": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6004": {
+          "successes": 7,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6005": {
+          "successes": 6,
+          "episodes": 8,
+          "state_correct": 7
+        },
+        "6006": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        },
+        "6007": {
+          "successes": 8,
+          "episodes": 8,
+          "state_correct": 8
+        }
+      },
+      "factor_effects": {
+        "single_to_multi": {
+          "pairs": 32,
+          "before": 31,
+          "after": 25,
+          "lost": 6,
+          "gained": 0,
+          "delta_pp": -18.75
+        },
+        "one_to_chain": {
+          "pairs": 32,
+          "before": 31,
+          "after": 25,
+          "lost": 6,
+          "gained": 0,
+          "delta_pp": -18.75
+        },
+        "direct_to_alternate": {
+          "pairs": 32,
+          "before": 30,
+          "after": 26,
+          "lost": 4,
+          "gained": 0,
+          "delta_pp": -12.5
+        }
+      }
+    }
+  },
+  "paired": {
+    "grpo_vs_base": {
+      "wins": [
+        "test-v2-multi-one-ticket-6000",
+        "test-v2-multi-chain-direct-6000",
+        "test-v2-multi-chain-ticket-6001",
+        "test-v2-multi-one-ticket-6002",
+        "test-v2-multi-chain-ticket-6002",
+        "test-v2-multi-one-ticket-6003",
+        "test-v2-multi-chain-ticket-6003",
+        "test-v2-single-one-letter-6004",
+        "test-v2-single-chain-letter-6004",
+        "test-v2-multi-one-letter-6004",
+        "test-v2-multi-chain-direct-6004",
+        "test-v2-multi-chain-letter-6004",
+        "test-v2-multi-chain-letter-6005"
+      ],
+      "losses": [
+        "test-v2-multi-chain-direct-6005"
+      ],
+      "ties": 50
+    },
+    "recovery_vs_base": {
+      "wins": [
+        "test-v2-multi-chain-direct-6000",
+        "test-v2-multi-chain-ticket-6001",
+        "test-v2-multi-one-ticket-6002",
+        "test-v2-multi-one-ticket-6003",
+        "test-v2-multi-chain-ticket-6003",
+        "test-v2-single-one-letter-6004",
+        "test-v2-single-chain-letter-6004",
+        "test-v2-multi-one-letter-6004",
+        "test-v2-multi-chain-direct-6004"
+      ],
+      "losses": [
+        "test-v2-single-chain-ticket-6002",
+        "test-v2-multi-chain-direct-6002",
+        "test-v2-multi-chain-direct-6005"
+      ],
+      "ties": 52
+    },
+    "recovery_vs_grpo": {
+      "wins": [],
+      "losses": [
+        "test-v2-multi-one-ticket-6000",
+        "test-v2-single-chain-ticket-6002",
+        "test-v2-multi-chain-direct-6002",
+        "test-v2-multi-chain-ticket-6002",
+        "test-v2-multi-chain-letter-6004",
+        "test-v2-multi-chain-letter-6005"
+      ],
+      "ties": 58
+    }
+  }
+}

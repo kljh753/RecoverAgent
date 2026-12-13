@@ -14,8 +14,11 @@ from recoveragent.rollout import execute_action
 from recoveragent.tasks import make_tasks
 
 
-def replay_episode(row, task, limits, *, show=False, fork_at=None, snapshot=None):
-    env = OrderEnv(task) if snapshot is None else OrderEnv.restore(snapshot)
+def replay_episode(row, task, limits, *, show=False, fork_at=None, snapshot=None, env=None):
+    if env is None:
+        env = OrderEnv(task) if snapshot is None else OrderEnv.restore(snapshot)
+    elif env.task != task or snapshot is not None:
+        raise ValueError("Expected a matching environment without another snapshot")
     fork = None
     failures, errors = set(), []
     repeats = 0
@@ -33,9 +36,9 @@ def replay_episode(row, task, limits, *, show=False, fork_at=None, snapshot=None
             fork = env.snapshot()
         if show:
             print(f"  {index}. {action}\n     {json.dumps(obs)}")
-        if obs.get("matches") and index != len(actions):
+        if env.finished(obs) and index != len(actions):
             raise ValueError("Extra actions after matching verification")
-    end = ("verified" if obs.get("matches") else
+    end = ("verified" if env.finished(obs) else
            "max_tool_calls" if len(actions) == limits["max_tool_calls"] else "context_limit")
     expected = dict(success=env.success, errors=errors, repeated_errors=repeats, termination=end,
                     reward=reward(env.success, repeats, len(actions)))

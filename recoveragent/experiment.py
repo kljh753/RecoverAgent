@@ -9,6 +9,7 @@ from threading import Lock
 import swanlab
 import yaml
 
+from .challenge import case_seed
 from .recovery import RecoveryPoint
 from .rollout import rollout
 from .sampling import pytrio_sampler
@@ -48,8 +49,17 @@ class Budget:
             self.units += units
 
 
-def start_run(config_path, out, limit, name, *, recovery=False, batch_offset=0, steps=None):
+def start_run(config_path, out, limit, name, *, recovery=False, batch_offset=0, steps=None,
+              evaluation_split=None):
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    if cfg.get("suite", "mvp") not in {"mvp", "challenge"}:
+        raise ValueError("Unknown task suite")
+    if cfg.get("suite") == "challenge":
+        if evaluation_split not in {"dev", "test"}:
+            raise ValueError("Use scripts.evaluate with a dev or test split for the challenge")
+        cfg["evaluation_split"] = evaluation_split
+    elif evaluation_split not in (None, "test"):
+        raise ValueError("The MVP has only a test evaluation split")
     if steps is not None:
         if steps < 1:
             raise ValueError("Steps must be positive")
@@ -76,8 +86,12 @@ def open_log(out, meta):
 
 def sampling_seed(cfg, batch, index, branch, recovery=False):
     """Disjoint ranges for ordinary task IDs and recovery slots, including later turns."""
-    train = cfg["training"]
     turns = max(10, cfg["rollout"]["max_tool_calls"])
+    if cfg.get("suite") == "challenge":
+        if batch or branch or recovery:
+            raise ValueError("The challenge uses one evaluation trajectory per variant")
+        return case_seed(cfg, index)
+    train = cfg["training"]
     stride = max(1000, turns * max(train["group_size"], train["recovery_group_size"]))
     width = max(500, train["groups_per_batch"], *cfg["tasks"].values())
     slot = (2 * batch + int(recovery)) * width + index

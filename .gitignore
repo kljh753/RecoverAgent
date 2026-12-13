@@ -15,6 +15,8 @@ swanlog/
 *.jsonl
 !reports/mvp/evaluation.jsonl
 !reports/mvp/training.jsonl
+!reports/challenge/development.jsonl
+!reports/challenge/evaluation.jsonl
 .trio/
 *.pem
 *.key

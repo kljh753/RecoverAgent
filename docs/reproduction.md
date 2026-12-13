@@ -8,9 +8,10 @@
 python -m scripts.replay
 python -m scripts.replay --task test-0000
 python -m scripts.replay --task train-0039
+python -m scripts.challenge
 ```
 
-第一条会对公开的每条测试记录重新创建订单、注入故障、执行模型当时给出的动作，并核对成功、奖励、错误、终止原因和配对计数。第二条额外打印同一道题上各策略的动作与反馈。第三条展示一条训练失败轨迹，并独立恢复同一个错误节点，重放四个分支和组内优势。均不调用模型，不需要登录。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
+第一条会对初版的每条测试记录重新创建订单、注入故障、执行模型当时给出的动作，并核对成功、奖励、错误、终止原因和配对计数。第二条额外打印同一道题上各策略的动作与反馈。第三条展示一条训练失败轨迹，并独立恢复同一个错误节点，重放四个分支和组内优势。最后一条重放[进阶评测](challenge.md)，分开检查开发、正式测试和每个因素的配对变化。均不调用模型，不需要登录。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
 
 ## 2. 安装与测试
 
@@ -19,7 +20,7 @@ uv sync --locked --python 3.12
 uv run --locked python -m pytest -q
 ```
 
-开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据单独保存在 [reports/mvp](../reports/mvp/)。
+开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据单独保存在 [reports/mvp](../reports/mvp/) 和 [reports/challenge](../reports/challenge/)。
 
 ## 3. 配置在线采样
 
@@ -117,6 +118,27 @@ python -m scripts.replay --report results/comparison
 可选执行 `uv run scripts/plot.py --report results/comparison`，由导出数据绘制 `groups.png`。制图脚本单独声明 Matplotlib 依赖，首次运行可能需要联网安装。列内按照组别与优势状态排列，不代表任务顺序。
 
 `results/`、`.local/`、原始 JSONL、SwanLab 目录和私有权重路径均不随仓库分发。公开动作来自合成订单。更换真实数据集后应重新检查模型输出中是否包含个人信息。
+
+## 6. 可选的进阶评测
+
+只复查已发布的分数时运行第 1 节的 `scripts.challenge` 即可。下面四条命令会产生新的推理费用，合计客户端估算上限 4 元。复用第 4 节的两份 20 步权重，若用过续训入口，请把以下所有 `results/grpo` 替换为实际完成 20 步的目录。每个输出目录须为新路径，已经成功的运行不必重做。
+
+```bash
+uv run --locked python -m scripts.evaluate --config configs/challenge.yaml --split dev --out results/challenge-dev --budget-cny 0.40
+uv run --locked python -m scripts.evaluate --config configs/challenge.yaml --split test --out results/challenge-base --budget-cny 1.20
+uv run --locked python -m scripts.evaluate --config configs/challenge.yaml --split test --from-run results/grpo --out results/challenge-grpo --budget-cny 1.20
+uv run --locked python -m scripts.evaluate --config configs/challenge.yaml --split test --from-run results/recovery --out results/challenge-recovery --budget-cny 1.20
+```
+
+`configs/challenge.yaml` 中的 `tasks.dev` 和 `tasks.test` 按客户数配置，每位客户生成 8 题。先用开发集检查流程，再固定协议完成正式采样。测试结果已公开，下一次调参后要用新的留出客户和模板做独立验证。
+
+使用第 5 节的 tokenizer 在本地导出并检查。脚本审计两份训练和四份推理记录，核对权重、提示、随机种子、所有尝试与计费记录。`development.jsonl` 只含 16 条基座开发样本，`evaluation.jsonl` 只含 3 × 64 条正式样本，`summary.json` 分开汇总两者。`--task` 可指定任一已保存的开发或测试任务 ID。
+
+```bash
+uv run --locked python -m scripts.export_challenge --dev results/challenge-dev --base results/challenge-base --grpo results/grpo results/challenge-grpo --recovery results/recovery results/challenge-recovery --out results/challenge-report
+python -m scripts.challenge --report results/challenge-report
+python -m scripts.challenge --report results/challenge-report --task test-v2-multi-chain-ticket-6000
+```
 
 ## 可选的本地量化演示
 

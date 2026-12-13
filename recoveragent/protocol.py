@@ -10,13 +10,18 @@ SCHEMAS = {
     "verify_order": {"order_id": str, "address": str},
 }
 
-SYSTEM = """Operate on orders with tools. Return exactly ONE JSON object each turn.
+_TOOLS = """Operate on orders with tools. Return exactly ONE JSON object each turn.
 Use {"name":"search_order","arguments":{"customer":"C123"}} with actual values.
 search_order(customer: string) lists orders and items.
 get_order(order_id: string) reads the address and current version.
 update_order(order_id: string, version: integer, address: string) changes the address.
 verify_order(order_id: string, address: string) checks the stored value.
-Read tool results carefully. A matching verification ends the task. No prose or markdown."""
+"""
+SYSTEM = _TOOLS + "Read tool results carefully. A matching verification ends the task. No prose or markdown."
+STRICT_SYSTEM = _TOOLS + (
+    "Read tool results carefully. Never write to unrequested orders. "
+    "Verify each requested address after its final update. The task ends when all requested "
+    "orders have been verified. No prose or markdown.")
 
 
 @dataclass(frozen=True)
