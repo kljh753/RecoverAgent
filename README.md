@@ -2,20 +2,28 @@
 
 **工具调用出错后，模型能否根据反馈修正下一步？** RecoverAgent 用可重放的订单环境，比较 Qwen3.5-4B 基座、标准 GRPO 和加入失败轨迹重采样的 GRPO。模型自己决定如何查询、修改和核验订单。环境记录每一步的动作与结果。
 
-[进阶评测](docs/challenge.md) · [初版对照](docs/phase4.md) · [运行与复现](docs/reproduction.md) · [架构与算法](docs/design.md) · [公开数据](reports/) · [参考实现与许可](THIRD_PARTY.md)
+[高难度训练](docs/phase5.md) · [进阶评测](docs/challenge.md) · [初版对照](docs/phase4.md) · [运行与复现](docs/reproduction.md) · [架构与算法](docs/design.md) · [公开数据](reports/) · [参考实现与许可](THIRD_PARTY.md)
 
 ## 恢复训练如何工作
 
 ![一次真实的失败轨迹重采样。Qwen3.5-4B 在第 3 步提交了错误版本，四条后缀从相同快照出发，两个成功，两个失败。只有新生成的助手 Token 参与后缀损失。](assets/figures/recovery-training.svg)
 
-图中展示第 3 个采样批次的 [`train-0039`](reports/mvp/branches.json)。模型读到版本 3，却提交了版本 4。原轨迹最终失败。从第 3 步的错误反馈出发，四条新轨迹中有两条再次提交 4，另两条改用 3 并完成核验。
+图中展示初版第 3 个采样批次的 [`train-0039`](reports/mvp/branches.json)。模型读到版本 3，却提交了版本 4。原轨迹最终失败。从第 3 步的错误反馈出发，四条新轨迹中有两条再次提交 4，另两条改用 3 并完成核验。
 
-1. **选取错误节点。** 每批 4 组，每组 4 条。恢复训练预留 1 组，从本批最终失败的普通轨迹中选取合格节点。没有候选时补普通组。
+1. **选取错误节点。** 每批 4 组，每组 4 条。恢复训练预留 1 组，优先从本批最终失败的普通轨迹中选取合格节点。Phase 5 在名额不足时还可以从曾出错、最终自行纠正的轨迹取点。没有候选时补普通组。
 2. **独立恢复。** 每条分支复制错误后的订单、剩余故障和环境随机数状态，使用同一策略和不同采样种子。图中四个分支共享 436 个前缀 Token，各剩 3 次调用机会。
 3. **分别计算优势。** 普通轨迹按任务分组，恢复后缀按错误前缀分组。各组奖励减去本组均值。图中后缀的优势为 `[-0.5, -0.5, +0.5, +0.5]`。
 4. **更新 LoRA。** 历史前缀与工具反馈的 Mask 为 0。图中 Token 方格示意各段是否计入损失，长度未按比例绘制。有非零优势的普通轨迹和后缀一起做 PPO-Clip 更新。
 
-奖励为 `success - 0.05 × repeated_errors - 0.01 × tool_calls`，后缀只计算新步骤的惩罚。机制参考 [Fission-GRPO](https://arxiv.org/abs/2601.15625)，这里采用固定组比例和原生环境错误反馈，未实现论文的完整训练流程。
+初版奖励为 `success - 0.05 × repeated_errors - 0.01 × tool_calls`，后缀只计算新步骤的惩罚。Phase 5 进一步区分已核验的部分进度、误写旁单和必须重试的连续故障。机制参考 [Fission-GRPO](https://arxiv.org/abs/2601.15625)，这里采用固定组比例和原生环境错误反馈，未实现论文的完整训练流程。
+
+## Phase 5 · 高难度训练
+
+每位客户有 6 张订单。模型要在 16 次调用内改对并核验 2–3 张，处理连续故障，部分任务还要从另一张订单读取原地址。任何一次成功写入未指定订单都会导致整题失败。训练池有 128 题，本次从基座新建 LoRA，只完成两步更新，实际抽到 6 道不同训练题。
+
+![16 道高难度开发题的配对结果。基座成功 5 题，两步后成功 6 题。只有第 14 号互换地址任务从失败变为成功，两种策略均未通过跨单取址和三单改址。](assets/figures/phase5-development.svg)
+
+**开发集上，基座完成 5/16，两步后完成 6/16。** 新通过的是 `dev-p5-swap-0014`。跨单取址和三单改址均为 0/4。两个恢复组共 8 条后缀都未完整成功，其中一组因部分进度和调用成本不同产生了非零优势。单个种子、两步训练且没有同配置标准组，无法把多通过的 1 题归因于恢复训练。详见[逐题结果与失败分析](docs/phase5.md)和[全部 64 条训练、开发轨迹](reports/phase5/)。
 
 ## 三种策略的实测结果
 
@@ -51,13 +59,17 @@ python -m scripts.replay --task test-0001
 python -m scripts.replay --task train-0039
 python -m scripts.challenge
 python -m scripts.challenge --task test-v2-multi-one-ticket-6000
+python -m scripts.phase5
+python -m scripts.phase5 --task dev-p5-swap-0014
+python -m scripts.phase5 --task train-p5-triple-0007
 ```
 
 - `test-0001` 展示同一次临时写入失败后，三种策略如何行动。标准 GRPO 最后一步才写入，恢复组还完成了核验。
 - `train-0039` 重放上方方法图的失败父轨迹与四条恢复后缀，逐条打印工具反馈与优势。
 - `test-v2-multi-one-ticket-6000` 展示恢复组虽然核验了两张目标订单，却把键盘的地址也写进了相机订单，因此严格判定失败。
+- `dev-p5-swap-0014` 对照互换地址时两种策略的版本处理。`train-p5-triple-0007` 展示剩余调用紧张时，四条恢复后缀为什么同分。
 
-## 恢复分支实际贡献了多少训练信号？
+## 初版恢复分支实际贡献了多少训练信号？
 
 ![按采样批次标出有非零优势的普通组和恢复组。实际采到 6 个恢复组，只有第 2、3、4 批的恢复组贡献了梯度。](assets/figures/training-groups.svg)
 
@@ -70,16 +82,17 @@ uv sync --locked --python 3.12
 uv run --locked python -m pytest -q
 ```
 
-正式训练使用 PyTRIO、LoRA rank 16、PPO clip 0.2、学习率 `1e-5`、每条最多 6 次调用。默认配置只做两次有效更新。在线训练和评测需要登录并指定人民币估算上限，详见[运行与复现](docs/reproduction.md)。
+训练使用 PyTRIO、LoRA rank 16、PPO clip 0.2、学习率 `1e-5`。默认 [MVP 配置](configs/mvp.yaml)每条最多 6 次调用，[Phase 5 配置](configs/phase5.yaml)为 16 次。两份配置默认都做两次有效更新。在线训练和评测需要登录并指定人民币估算上限，详见[运行与复现](docs/reproduction.md)。
 
 | 从哪里开始 | 对应内容 |
 | --- | --- |
 | [environment.py](recoveragent/environment.py) · [tasks.py](recoveragent/tasks.py) | 有状态订单、故障注入、快照与数据隔离 |
+| [hard_tasks.py](recoveragent/hard_tasks.py) · [高难度重放](scripts/phase5.py) | 跨单依赖、独立故障队列、训练与开发轨迹核验 |
 | [challenge.py](recoveragent/challenge.py) · [进阶重放](scripts/challenge.py) | 生成配对任务，逐题重算严格成功与各因素的影响 |
 | [rollout.py](recoveragent/rollout.py) · [recovery.py](recoveragent/recovery.py) | 多轮工具调用、原始采样 ID、错误前缀选择与分叉 |
 | [advantages.py](recoveragent/advantages.py) · [trainer.py](recoveragent/trainer.py) | 组内优势、右移 Mask、混合训练与权重校验 |
 | [replay.py](scripts/replay.py) · [audit.py](scripts/audit.py) · [compare.py](scripts/compare.py) | 无凭据重放、原始轨迹审计与结果导出 |
 | [开发日志](docs/development_log.md) · [早期试验](docs/phase3.md) | 技术取舍、零信号试验和已知限制 |
-| [绘图源文件](scripts/figures.py) · [SVG](assets/figures/) | 用 `python -m scripts.figures` 从公开记录重新生成三张图 |
+| [绘图源文件](scripts/figures.py) · [SVG](assets/figures/) | 用 `python -m scripts.figures` 从公开记录重新生成四张图 |
 
 公开仓库包含合成任务的动作、分支、训练曲线和评测汇总。模型权重、私有 Checkpoint 地址、原始 Token 日志和本地凭据不随仓库分发。

@@ -16,15 +16,19 @@ def read(root, name):
 
 
 def public_episode(policy, row):
-    return dict(policy=policy, task_id=row["task"]["task_id"], sampling_seed=row["sampling_seed"],
-                actions=[s["text"] for s in row["steps"]],
-                errors=[s["observation"].get("error") for s in row["steps"]],
-                **{k: row[k] for k in ("success", "termination", "repeated_errors", "reward",
-                                      "prefill_tokens", "generated_tokens")})
+    episode = dict(policy=policy, task_id=row["task"]["task_id"], sampling_seed=row["sampling_seed"],
+                   actions=[s["text"] for s in row["steps"]],
+                   errors=[s["observation"].get("error") for s in row["steps"]],
+                   **{k: row[k] for k in ("success", "termination", "repeated_errors", "reward",
+                                         "prefill_tokens", "generated_tokens")})
+    if "progress" in row:
+        episode["progress"] = {k: row["progress"][k] for k in (
+            "requested", "correct", "verified", "protected_ok", "faults_triggered", "exempt_repeats")}
+    return episode
 
 
 def recovery_examples(directory):
-    """Keep the failed parent and all its branches, including zero-advantage groups."""
+    """Keep each selected parent and all its branches, including zero-advantage groups."""
     parents, branches = {}, defaultdict(list)
     for row in read(directory, "rollouts"):
         key = (row["batch"], row["task"]["task_id"])

@@ -9,9 +9,12 @@ python -m scripts.replay
 python -m scripts.replay --task test-0000
 python -m scripts.replay --task train-0039
 python -m scripts.challenge
+python -m scripts.phase5
+python -m scripts.phase5 --task dev-p5-swap-0014
+python -m scripts.phase5 --task train-p5-triple-0007
 ```
 
-第一条会对初版的每条测试记录重新创建订单、注入故障、执行模型当时给出的动作，并核对成功、奖励、错误、终止原因和配对计数。第二条额外打印同一道题上各策略的动作与反馈。第三条展示一条训练失败轨迹，并独立恢复同一个错误节点，重放四个分支和组内优势。最后一条重放[进阶评测](challenge.md)，分开检查开发、正式测试和每个因素的配对变化。均不调用模型，不需要登录。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
+`scripts.replay` 在初版订单环境中重放测试轨迹和恢复组，核对成功、奖励、错误、终止原因和配对计数。`scripts.challenge` 重放[进阶评测](challenge.md)，分开检查开发、正式测试和每个因素的配对变化。`scripts.phase5` 重放[高难度训练](phase5.md)的普通组、恢复组和两轮配对开发集。`--task` 打印指定题目的动作与反馈。以上命令无需登录或调用模型。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
 
 ## 2. 安装与测试
 
@@ -20,7 +23,7 @@ uv sync --locked --python 3.12
 uv run --locked python -m pytest -q
 ```
 
-开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据单独保存在 [reports/mvp](../reports/mvp/) 和 [reports/challenge](../reports/challenge/)。
+开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据单独保存在 [reports/mvp](../reports/mvp/)、[reports/challenge](../reports/challenge/) 和 [reports/phase5](../reports/phase5/)。
 
 ## 3. 配置在线采样
 
@@ -140,7 +143,31 @@ python -m scripts.challenge --report results/challenge-report
 python -m scripts.challenge --report results/challenge-report --task test-v2-multi-chain-ticket-6000
 ```
 
-## 7. 从公开记录重绘 README
+## 7. Phase 5 高难度训练与配对开发集
+
+只想查看已有结果时使用第 1 节的离线命令。以下三条命令会产生 PyTRIO 费用，示例分别限制 0.80、2.40 和 0.80 元。每次运行需要新目录。对相同模型、任务和种子，服务端也可能返回不同采样，实际结果和费用会有变化。
+
+```bash
+uv run --locked python -m scripts.evaluate --config configs/phase5.yaml --split dev --out results/phase5-base --budget-cny 0.80
+uv run --locked python -m scripts.train --config configs/phase5.yaml --recovery --steps 2 --out results/phase5-train --budget-cny 2.40
+uv run --locked python -m scripts.evaluate --config configs/phase5.yaml --split dev --from-run results/phase5-train --out results/phase5-after --budget-cny 0.80
+```
+
+训练从基座新建 LoRA，不沿用初版权重。`--from-run` 只接受达到指定步数且重载校验通过的最终权重。`configs/phase5.yaml` 只定义训练和开发两份数据，评测必须显式传 `--split dev`。
+
+使用第 5 节的本地 tokenizer 执行以下离线检查。导出器要求目标目录不存在，会核对三个运行目录的配置和权重来源。用 `--report` 指向自己导出的目录，不会覆盖仓库里的成绩。
+
+```bash
+uv run --locked python -m scripts.audit --compare-selectors results/phase5-train
+uv run --locked python -m scripts.export_phase5 --base results/phase5-base --train results/phase5-train --after results/phase5-after --out results/phase5-report
+python -S -m scripts.phase5 --report results/phase5-report
+```
+
+`--compare-selectors` 在每批补位前的普通轨迹上重做选点，比较只用失败来源、允许自纠来源和额外留一次调用的候选覆盖情况。它不生成后缀或梯度。对初版恢复训练记录也可以运行 `python -m scripts.audit --compare-selectors results/phase4-recovery`。
+
+如要另行设计对照，`scripts.train --standard` 关闭预留恢复组，`--recovery-selection failed_only` 排除自纠来源，`--min-spare-calls 1` 给恢复点至少多留一次调用。以上三种变更均未用于已发布的 Phase 5 两步结果。另做实验时应为每种配置使用独立目录，并将参数写入新的配置文件以便审计。
+
+## 8. 从公开记录重绘 README
 
 [绘图脚本](../scripts/figures.py)仅依赖 Python 标准库。第一条命令重建 [SVG 文件](../assets/figures/)，第二条只检查已提交的 SVG 是否与当前脚本输出一致。两条命令都不会覆盖 `reports/` 中的原始文件。
 
@@ -154,6 +181,7 @@ python -m scripts.figures --check
 | [恢复训练](../assets/figures/recovery-training.svg) | 从 [branches.json](../reports/mvp/branches.json) 读取 `train-0039` 的真实动作、错误位置、前缀长度、奖励与优势。底部的 0 和 1 示意上下文和生成 Token 的 Mask，方格宽度不代表实际 Token 数。 |
 | [训练组](../assets/figures/training-groups.svg) | 从 [training.jsonl](../reports/mvp/training.jsonl) 按采样批统计同分组与有效组，再与初版汇总交叉核对。列内按类型排列，位置不表示任务顺序。 |
 | [进阶成绩](../assets/figures/challenge-results.svg) | 逐条重放 [evaluation.jsonl](../reports/challenge/evaluation.jsonl) 中的正式轨迹，固定客户顺序，按八种条件排列。每个点对应一个策略的一条完整轨迹。 |
+| [高难度开发集](../assets/figures/phase5-development.svg) | 重放 [development.jsonl](../reports/phase5/development.jsonl) 中的 32 条开发轨迹。按同一任务上下对齐，区分整题成功、已核验目标数和误写旁单。 |
 
 ## 可选的本地量化演示
 

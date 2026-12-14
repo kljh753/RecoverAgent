@@ -1,0 +1,27 @@
+# Phase 5 smoke run. All tasks have 2-3 targets, mandatory checks and chained write failures.
+suite: phase5
+model: Qwen/Qwen3.5-4B
+seed: 52027
+tasks:
+  train: 128
+  dev: 16
+rollout:
+  max_tool_calls: 16
+  max_assistant_tokens: 256
+  max_sequence_tokens: 8192
+  temperature: 0.8
+  enable_thinking: false
+
+training:
+  lora_rank: 16
+  learning_rate: 1.0e-5
+  group_size: 4
+  groups_per_batch: 4
+  recovery_enabled: true
+  recovery_group_size: 4
+  recovery_sampling_ratio: 0.25
+  recovery_selection: failed_first
+  prefer_no_pending_fault: false
+  ppo_clip: 0.2
+  steps: 2
+  max_empty_batches: 2

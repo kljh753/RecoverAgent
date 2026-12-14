@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="399" viewBox="0 0 1280 399" role="img" aria-labelledby="title desc">
+<title id="title">Paired results on multi-order tasks</title>
+<desc id="desc">Two rollouts per column, one before and one after training. Check marks mean strict success. Fractions show incomplete verification. Crosses indicate unrequested writes.</desc>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="1" y="1" width="1278" height="397" rx="18" fill="#FFFFFF" stroke="#D7E1EB" stroke-width="2"/>
+<text x="40" y="53" fill="#162C46" font-size="31" font-weight="700" text-anchor="start">Paired results on multi-order tasks</text>
+<text x="1238" y="52" fill="#50657C" font-size="21" font-weight="700" text-anchor="end">Development set</text>
+<text x="41" y="90" fill="#50657C" font-size="21" font-weight="400" text-anchor="start">One rollout per policy and task. Up to 16 tool calls. Numbers identify the same task in both rows.</text>
+<path d="M40 183 H1240 M40 325 H1240" fill="none" stroke="#D7E1EB" stroke-width="2"/>
+<rect x="32" y="253" width="1215" height="60" rx="10" fill="#F8F6FE" stroke="none" stroke-width="1.6"/>
+<text x="1184" y="148" fill="#50657C" font-size="21" font-weight="700" text-anchor="middle">Success</text>
+<text x="41" y="228" fill="#3167A3" font-size="22" font-weight="700" text-anchor="start">Qwen3.5-4B</text>
+<text x="1184" y="228" fill="#3167A3" font-size="24" font-weight="700" text-anchor="middle">5/16</text>
+<text x="41" y="290" fill="#7052B3" font-size="22" font-weight="700" text-anchor="start">+ 2 LoRA steps</text>
+<text x="1184" y="290" fill="#7052B3" font-size="24" font-weight="700" text-anchor="middle">6/16</text>
+<text x="325" y="134" fill="#162C46" font-size="21" font-weight="700" text-anchor="middle">Two direct edits</text>
+<text x="250" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">00</text>
+<text x="250" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/2</text>
+<text x="250" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/2</text>
+<text x="300" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">04</text>
+<circle cx="300" cy="220" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M300 220 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="300" cy="282" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M300 282 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="350" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">08</text>
+<circle cx="350" cy="220" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M350 220 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="350" cy="282" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M350 282 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="400" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">12</text>
+<circle cx="400" cy="220" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M400 220 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="400" cy="282" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M400 282 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="550" y="134" fill="#162C46" font-size="21" font-weight="700" text-anchor="middle">Copy address</text>
+<path d="M438 117 V308" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="475" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">01</text>
+<circle cx="475" cy="220" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M475 220 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="475" cy="282" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M475 282 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="525" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">05</text>
+<text x="525" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">1/2</text>
+<text x="525" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">1/2</text>
+<text x="575" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">09</text>
+<circle cx="575" cy="220" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M575 220 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="575" cy="282" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M575 282 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="625" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">13</text>
+<circle cx="625" cy="220" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M625 220 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="625" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">1/2</text>
+<text x="775" y="134" fill="#162C46" font-size="21" font-weight="700" text-anchor="middle">Swap addresses</text>
+<path d="M663 117 V308" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="700" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">02</text>
+<circle cx="700" cy="220" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M700 220 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="700" cy="282" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M700 282 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="750" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">06</text>
+<text x="750" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/2</text>
+<text x="750" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/2</text>
+<text x="800" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">10</text>
+<circle cx="800" cy="220" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M800 220 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<circle cx="800" cy="282" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M800 282 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<rect x="827" y="190" width="46" height="120" rx="16" fill="#EAE3FA" stroke="#7052B3" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="850" y="169" fill="#7052B3" font-size="18" font-weight="700" text-anchor="middle">14</text>
+<text x="850" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/2</text>
+<circle cx="850" cy="282" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M850 282 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1000" y="134" fill="#162C46" font-size="21" font-weight="700" text-anchor="middle">Three direct edits</text>
+<path d="M888 117 V308" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="925" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">03</text>
+<text x="925" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/3</text>
+<text x="925" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/3</text>
+<text x="975" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">07</text>
+<text x="975" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/3</text>
+<text x="975" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/3</text>
+<text x="1025" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">11</text>
+<text x="1025" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/3</text>
+<text x="1025" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">0/3</text>
+<text x="1075" y="169" fill="#50657C" font-size="18" font-weight="400" text-anchor="middle">15</text>
+<text x="1075" y="227" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">2/3</text>
+<text x="1075" y="289" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">2/3</text>
+<circle cx="55" cy="361" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M55 361 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="83" y="368" fill="#162C46" font-size="20" font-weight="400" text-anchor="start">Complete</text>
+<text x="237" y="368" fill="#50657C" font-size="20" font-weight="700" text-anchor="start">1/2</text>
+<text x="284" y="368" fill="#162C46" font-size="20" font-weight="400" text-anchor="start">Verified / requested</text>
+<circle cx="556" cy="361" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M556 361 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="583" y="368" fill="#162C46" font-size="20" font-weight="400" text-anchor="start">Unrequested write</text>
+<rect x="838" y="346" width="30" height="30" rx="9" fill="#EAE3FA" stroke="#7052B3" stroke-width="1.8" stroke-dasharray="5 4"/>
+<text x="881" y="368" fill="#162C46" font-size="20" font-weight="400" text-anchor="start">Changed success outcome</text>
+</g>
+</svg>

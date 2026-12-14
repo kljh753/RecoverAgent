@@ -3,7 +3,6 @@
 from dataclasses import asdict
 from itertools import batched
 from pathlib import Path
-from random import Random
 
 import numpy as np
 import pytrio as trio
@@ -12,7 +11,7 @@ from .advantages import group_advantages
 from .experiment import Budget, append, collect, log_metrics, summarize
 from .recovery import recovery_slots, select_points
 from .rollout import Trajectory
-from .tasks import make_tasks
+from .schedule import training_batches
 
 
 def build_datum(trace: Trajectory, advantage: float) -> trio.Datum:
@@ -45,32 +44,6 @@ def build_datum(trace: Trajectory, advantage: float) -> trio.Datum:
             "advantages": mask.astype(np.float32) * np.float32(advantage),
         },
     )
-
-
-def training_batches(cfg, extra_batches=0):
-    """Plan the ordinary task slots, including possible fallback and extra batches."""
-    settings = cfg["training"]
-    size = settings["groups_per_batch"]
-    seed = cfg["seed"]
-    tasks = make_tasks("train", cfg["tasks"]["train"], seed)
-    if len(tasks) < size:
-        raise ValueError("Insufficient training tasks")
-    blocks = [b for b in batched(tasks, size) if len(b) == size]
-    Random(seed).shuffle(blocks)
-    offset = settings.get("batch_offset", 0)
-    if not 0 <= offset < len(blocks):
-        raise ValueError("Batch offset is outside the training split")
-    if settings["max_empty_batches"] < 0 or extra_batches < 0:
-        raise ValueError("Extra batch count must be non-negative")
-    slots = recovery_slots(settings)
-    plan = []
-    attempts = settings["steps"] + settings["max_empty_batches"] + extra_batches
-    for batch in range(offset + 1, offset + attempts + 1):
-        block = blocks[(batch - 1) % len(blocks)]
-        # Rotate which fault type yields its slot, keeping the baseline block order.
-        shift = (batch - 1) % size if slots else 0
-        plan.append((batch, block[shift:] + block[:shift]))
-    return plan
 
 
 def collect_batch(sampler, selected, cfg, meter, path, batch):
@@ -107,6 +80,21 @@ def recovery_metrics(normal, recovered, settings, candidates):
     }
     if recovered:
         metrics.update({f"recovery/{k}": v for k, v in summarize(recovered).items()})
+    if "recovery_selection" in settings:
+        parents = {(t.task.task_id, branch): t for group in batched(normal, settings["group_size"])
+                   for branch, t in enumerate(group)}
+        metrics["recovery/mixed_outcome_groups"] = 0
+        for source in ("failure", "success"):
+            metrics[f"recovery/from_{source}_groups"] = 0
+            metrics[f"recovery/from_{source}_loss_tokens"] = 0
+        for group in batched(recovered, settings["recovery_group_size"]):
+            first = group[0]
+            parent = parents[first.task.task_id, first.origin.source_branch]
+            source = "success" if parent.success else "failure"
+            metrics[f"recovery/from_{source}_groups"] += 1
+            metrics[f"recovery/from_{source}_loss_tokens"] += sum(
+                sum(t.mask) for t, adv in zip(group, group_advantages(group), strict=True) if adv)
+            metrics["recovery/mixed_outcome_groups"] += int(0 < sum(t.success for t in group) < len(group))
     return metrics
 
 

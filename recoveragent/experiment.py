@@ -9,10 +9,10 @@ from threading import Lock
 import swanlab
 import yaml
 
-from .challenge import case_seed
 from .recovery import RecoveryPoint
 from .rollout import rollout
 from .sampling import pytrio_sampler
+from .schedule import sampling_seed
 
 
 def append(path: Path, data: dict):
@@ -49,12 +49,17 @@ class Budget:
             self.units += units
 
 
-def start_run(config_path, out, limit, name, *, recovery=False, batch_offset=0, steps=None,
-              evaluation_split=None):
+def start_run(config_path, out, limit, name, *, recovery=None, batch_offset=0, steps=None,
+              evaluation_split=None, recovery_selection=None, min_spare_calls=None):
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    if cfg.get("suite", "mvp") not in {"mvp", "challenge"}:
+    if cfg.get("suite", "mvp") not in {"mvp", "challenge", "phase5"}:
         raise ValueError("Unknown task suite")
-    if cfg.get("suite") == "challenge":
+    if cfg.get("suite") == "phase5":
+        if evaluation_split not in (None, "dev"):
+            raise ValueError("Use --split dev for Phase 5. No final test data is loaded.")
+        if evaluation_split:
+            cfg["evaluation_split"] = evaluation_split
+    elif cfg.get("suite") == "challenge":
         if evaluation_split not in {"dev", "test"}:
             raise ValueError("Use scripts.evaluate with a dev or test split for the challenge")
         cfg["evaluation_split"] = evaluation_split
@@ -64,14 +69,26 @@ def start_run(config_path, out, limit, name, *, recovery=False, batch_offset=0, 
         if steps < 1:
             raise ValueError("Steps must be positive")
         cfg["training"]["steps"] = steps
-    if recovery:
-        cfg["training"]["recovery_enabled"] = True
+    if recovery is not None:
+        cfg["training"]["recovery_enabled"] = recovery
+    if recovery_selection is not None:
+        cfg["training"]["recovery_selection"] = recovery_selection
+    if min_spare_calls is not None:
+        if min_spare_calls < 0:
+            raise ValueError("min_spare_calls cannot be negative")
+        cfg["training"]["min_spare_calls"] = min_spare_calls
+    if cfg.get("training", {}).get("recovery_selection", "failed_only") not in {"failed_only", "failed_first"}:
+        raise ValueError("Unknown recovery selection strategy")
     if batch_offset:
         cfg["training"]["batch_offset"] = batch_offset
     if cfg["model"] != "Qwen/Qwen3.5-4B":
         raise ValueError("Check model pricing before using this budget meter")
     out.mkdir(parents=True, exist_ok=False)
     meta = dict(config=cfg, budget_cny=limit, experiment=name)
+    if cfg.get("suite") == "phase5":
+        from .hard_tasks import protocol_digest
+
+        meta["protocol_digest"] = protocol_digest(cfg)
     return cfg, open_log(out, meta)
 
 
@@ -82,20 +99,6 @@ def open_log(out, meta):
     swanlab.init(project="RecoverAgent", name=meta["experiment"], config=meta, mode="offline",
                  log_dir=str((out / "swanlog").resolve()))
     return meter
-
-
-def sampling_seed(cfg, batch, index, branch, recovery=False):
-    """Disjoint ranges for ordinary task IDs and recovery slots, including later turns."""
-    turns = max(10, cfg["rollout"]["max_tool_calls"])
-    if cfg.get("suite") == "challenge":
-        if batch or branch or recovery:
-            raise ValueError("The challenge uses one evaluation trajectory per variant")
-        return case_seed(cfg, index)
-    train = cfg["training"]
-    stride = max(1000, turns * max(train["group_size"], train["recovery_group_size"]))
-    width = max(500, train["groups_per_batch"], *cfg["tasks"].values())
-    slot = (2 * batch + int(recovery)) * width + index
-    return cfg["seed"] + slot * stride + branch * turns
 
 
 def collect(client, tasks, cfg, meter, path, *, batch=0, group_size=1):
@@ -129,7 +132,7 @@ def summarize(traces):
     repeats = sum(t.repeated_errors for t in traces)
     recovered = sum(t.success for t in errors)
     successes = sum(t.success for t in traces)
-    return {
+    metrics = {
         "episodes": n, "successes": successes, "success_rate": successes / n,
         "error_episodes": len(errors), "recovered": recovered,
         "error_recovery_rate": recovered / len(errors) if errors else None,
@@ -139,6 +142,20 @@ def summarize(traces):
         "prefill_tokens": sum(s.start for t in traces for s in t.steps),
         "generated_tokens": sum(sum(t.mask) for t in traces),
     }
+    if traces[0].progress is not None:
+        states = [t.progress for t in traces]
+        exempt = sum(s.exempt_repeats for s in states)
+        metrics.update(
+            requested_targets=sum(s.requested for s in states),
+            correct_targets=sum(s.correct for s in states),
+            verified_targets=sum(s.verified for s in states),
+            protected_violations=sum(not s.protected_ok for s in states),
+            missing_verification=sum(s.protected_ok and s.correct == s.requested > s.verified
+                                     for s in states),
+            faults_triggered=sum(s.faults_triggered for s in states),
+            exempt_repeats=exempt, penalized_repeats=repeats - exempt,
+        )
+    return metrics
 
 
 def log_metrics(out, metrics, step):

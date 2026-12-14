@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict
 from itertools import batched
 from math import isclose
@@ -14,7 +14,7 @@ from recoveragent.advantages import group_advantages
 from recoveragent.experiment import sampling_seed, summarize
 from recoveragent.recovery import recovery_slots, select_points
 from recoveragent.rollout import Generation, rollout
-from recoveragent.tasks import evaluation_tasks, make_tasks
+from recoveragent.tasks import evaluation_tasks, training_tasks
 from recoveragent.trainer import build_datum, recovery_metrics, training_batches
 
 
@@ -111,15 +111,46 @@ def audit_groups(normal, recovered, settings, index, logged):
     return records, tokens
 
 
-def audit(root: Path, tokenizer, *, allow_short=False):
+def compare_selection(traces, cfg, batch):
+    """Replay both selectors on the same pre-fallback candidates, without sampling branches."""
+    settings = cfg["training"]
+    slots = recovery_slots(settings)
+    if not slots:
+        raise ValueError("Selection comparison requires reserved recovery groups")
+    initial = traces[:(settings["groups_per_batch"] - slots) * settings["group_size"]]
+    results = {}
+    for mode in ("failed_only", "failed_first"):
+        variant = cfg | {"training": settings | {"recovery_selection": mode}}
+        results[mode] = select_points(initial, variant, batch)
+    (original, old_count), (wider, new_count) = results["failed_only"], results["failed_first"]
+    if original != wider[:len(original)] or new_count < old_count:
+        raise ValueError("Successful parents displaced a higher-priority failed prefix")
+    guard = settings | {"recovery_selection": "failed_only", "min_spare_calls": 1}
+    guarded, guarded_count = select_points(initial, cfg | {"training": guard}, batch)
+    return Counter(batches=1, slots=slots, failed_only_groups=len(original),
+                   failed_first_groups=len(wider), extra_groups=len(wider) - len(original),
+                   failed_candidates=old_count, failed_candidates_one_spare=guarded_count,
+                   failed_groups_one_spare=len(guarded),
+                   extra_candidates_when_short=new_count - old_count if len(original) < slots else 0)
+
+
+def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
     def read(name):
         return [json.loads(s) for s in (root / f"{name}.jsonl").read_text("utf-8").splitlines()]
 
     run, = read("run")
     cfg = run["config"]
+    if cfg.get("suite") == "phase5":
+        from recoveragent.hard_tasks import protocol_digest
+
+        if run.get("protocol_digest") != protocol_digest(cfg):
+            raise ValueError("Phase 5 task or prompt protocol mismatch")
     metrics = read("metrics")
     training = "updates" in metrics[0]
-    dataset = make_tasks("train", cfg["tasks"]["train"], cfg["seed"]) if training else evaluation_tasks(cfg)
+    selection = Counter()
+    if compare_selectors and not training:
+        raise ValueError("Selector comparison is for training logs only")
+    dataset = training_tasks(cfg) if training else evaluation_tasks(cfg)
     tasks = {t.task_id: t for t in dataset}
     rows = defaultdict(list)
     for row in read("rollouts"):
@@ -150,6 +181,8 @@ def audit(root: Path, tokenizer, *, allow_short=False):
             extra = recovery_metrics(traces, recovered, cfg["training"], candidates)
             if not extra.items() <= logged.items():
                 raise ValueError("Recovery metric mismatch")
+            if compare_selectors:
+                selection.update(compare_selection(traces, cfg, index))
             records, tokens = audit_groups(traces, recovered, cfg["training"], index, logged)
             if updates >= cfg["training"]["steps"]:
                 raise ValueError("Batch after final update")
@@ -211,6 +244,8 @@ def audit(root: Path, tokenizer, *, allow_short=False):
     print(root, "replay OK", len(all_traces), "traces including",
           sum(t.origin is not None for t in all_traces), "suffixes, recovery loss tokens",
           sum(m.get("recovery/loss_tokens", 0) for m in metrics), "estimated CNY", cost)
+    if compare_selectors:
+        print("Counterfactual selection only, no new rollouts or gradients:", dict(selection))
 
 
 if __name__ == "__main__":
@@ -219,7 +254,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs", nargs="+", type=Path)
     parser.add_argument("--tokenizer-dir", type=Path, default=Path(".local/tokenizer"))
+    parser.add_argument("--compare-selectors", action="store_true",
+                        help="Compare candidate availability on the same recovery training log")
     args = parser.parse_args()
     tok = AutoTokenizer.from_pretrained(args.tokenizer_dir, local_files_only=True)
     for directory in args.runs:
-        audit(directory, tok)
+        audit(directory, tok, compare_selectors=args.compare_selectors)

@@ -32,6 +32,10 @@ class Task:
         return () if self.fault == "none" else (self.fault,)
 
     @property
+    def faults_by_order(self) -> dict[str, tuple[str, ...]]:
+        return {self.target_id: self.fault_plan}
+
+    @property
     def instruction(self) -> str:
         target = next(o for o in self.orders if o.order_id == self.target_id)
         return (f"Customer {target.customer}: change only the {target.item} order's "
@@ -60,7 +64,23 @@ def make_tasks(split: str, count: int, seed: int = 42) -> list[Task]:
     return tasks
 
 
+def training_tasks(cfg: dict) -> list[Task]:
+    if cfg.get("suite") == "phase5":
+        from .hard_tasks import hard_tasks
+
+        return hard_tasks("train", cfg["tasks"]["train"], cfg["seed"])
+    if cfg.get("suite", "mvp") != "mvp":
+        raise ValueError("Only MVP and Phase 5 support training")
+    return make_tasks("train", cfg["tasks"]["train"], cfg["seed"])
+
+
 def evaluation_tasks(cfg: dict) -> list[Task]:
+    if cfg.get("suite") == "phase5":
+        from .hard_tasks import hard_tasks
+
+        if cfg.get("evaluation_split") != "dev":
+            raise ValueError("Phase 5 uses only the dev split for evaluation")
+        return hard_tasks("dev", cfg["tasks"]["dev"], cfg["seed"])
     if cfg.get("suite") == "challenge":
         from .challenge import challenge_tasks
 

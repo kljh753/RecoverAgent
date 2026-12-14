@@ -1,4 +1,4 @@
-"""Select current-batch failures without passing old policy scores to the branches."""
+"""Select current-batch error prefixes without leaking future actions into branches."""
 
 from __future__ import annotations
 
@@ -33,6 +33,9 @@ class RecoveryPoint:
 
 def recovery_slots(settings: dict) -> int:
     """A fixed fraction of group slots, not additional groups on top of the batch."""
+    margin = settings.get("min_spare_calls", 0)
+    if type(margin) is not int or margin < 0:
+        raise ValueError("min_spare_calls must be a nonnegative integer")
     if not settings.get("recovery_enabled"):
         return 0
     total = settings["groups_per_batch"]
@@ -44,9 +47,11 @@ def recovery_slots(settings: dict) -> int:
     return int(slots)
 
 
-def first_error(trace: Trajectory, branch: int, max_tool_calls: int) -> RecoveryPoint | None:
+def first_error(trace: Trajectory, branch: int, max_tool_calls: int, *,
+                allow_success=False, min_spare_calls=0) -> RecoveryPoint | None:
     """Keep the first viable tool error, without copying any future action or score."""
-    if not trace.task.task_id.startswith("train-") or trace.origin is not None or trace.success:
+    if (not trace.task.task_id.startswith("train-") or trace.origin is not None
+            or (trace.success and not allow_success)):
         return None
     for turn, step in enumerate(trace.steps[:-1], start=1):
         state = step.error_snapshot
@@ -55,7 +60,8 @@ def first_error(trace: Trajectory, branch: int, max_tool_calls: int) -> Recovery
             continue
         if state.task != trace.task:
             raise ValueError("Snapshot belongs to a different task")
-        if not 0 < OrderEnv.restore(state).min_remaining_calls() <= max_tool_calls - turn:
+        # A margin leaves room to read back a version instead of having to guess.
+        if not 0 < OrderEnv.restore(state).min_remaining_calls() <= max_tool_calls - turn - min_spare_calls:
             continue
         # This is the exact next prompt including the error observation and assistant header.
         end = trace.steps[turn].start
@@ -71,17 +77,32 @@ def select_points(traces: list[Trajectory], cfg: dict, batch: int) -> tuple[list
     slots = recovery_slots(settings)
     if not slots:
         return [], 0
-    candidates = {}
+    selection = settings.get("recovery_selection", "failed_only")
+    if selection not in {"failed_only", "failed_first"}:
+        raise ValueError("Unknown recovery selection strategy")
+    failed, successful = {}, {}
     for group in batched(traces, settings["group_size"]):
         for branch, trace in enumerate(group):
-            point = first_error(trace, branch, cfg["rollout"]["max_tool_calls"])
+            point = first_error(trace, branch, cfg["rollout"]["max_tool_calls"],
+                                allow_success=selection == "failed_first",
+                                min_spare_calls=settings.get("min_spare_calls", 0))
             if point is not None:
-                candidates.setdefault((trace.task.task_id, point.prefix), point)
+                pool = successful if trace.success else failed
+                pool.setdefault((trace.task.task_id, point.prefix), point)
+    # A shared prefix can have both outcomes. Keep its failed parent even if seen second.
+    for key in failed:
+        successful.pop(key, None)
     rng = Random(f"{cfg['seed']}/recovery/{batch}")
-    pool = list(candidates.values())
-    if settings.get("prefer_no_pending_fault"):
-        # Fixed priority, random ties. The policy never sees the injection schedule.
-        rng.shuffle(pool)
-        pool.sort(key=lambda p: p.snapshot.pending_fault != "none")
-        return pool[:slots], len(pool)
-    return rng.sample(pool, min(slots, len(pool))), len(pool)
+    chosen = []
+    for tier in (failed, successful):
+        if len(chosen) == slots:
+            break
+        pool = list(tier.values())
+        take = min(slots - len(chosen), len(pool))
+        if settings.get("prefer_no_pending_fault"):
+            rng.shuffle(pool)
+            pool.sort(key=lambda p: OrderEnv.restore(p.snapshot).fault_count > 0)
+            chosen.extend(pool[:take])
+        else:
+            chosen.extend(rng.sample(pool, take))
+    return chosen, len(failed) + len(successful)

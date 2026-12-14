@@ -3,13 +3,14 @@
 import argparse
 import json
 from collections import defaultdict
+from dataclasses import asdict
 from itertools import combinations
 from math import comb
 from pathlib import Path
 from statistics import fmean
 
 from recoveragent.environment import OrderEnv
-from recoveragent.reward import reward
+from recoveragent.reward import progress, reward
 from recoveragent.rollout import execute_action
 from recoveragent.tasks import make_tasks
 
@@ -22,6 +23,7 @@ def replay_episode(row, task, limits, *, show=False, fork_at=None, snapshot=None
     fork = None
     failures, errors = set(), []
     repeats = 0
+    initial_faults, exempt = env.fault_count, 0
     actions = row["actions"]
     if not 0 < len(actions) <= limits["max_tool_calls"]:
         raise ValueError("Invalid attempt count")
@@ -29,7 +31,9 @@ def replay_episode(row, task, limits, *, show=False, fork_at=None, snapshot=None
         print(f"\n{row['policy']} | {task.task_id} | {task.instruction}")
     for index, text in enumerate(actions, 1):
         action = text.rsplit("</think>", 1)[-1] if limits["enable_thinking"] else text
+        before = env.fault_count
         _, obs, repeated = execute_action(env, action, failures)
+        exempt += int(repeated and env.fault_count < before)
         repeats += repeated
         errors.append(obs.get("error"))
         if index == fork_at and not obs["ok"]:
@@ -40,8 +44,11 @@ def replay_episode(row, task, limits, *, show=False, fork_at=None, snapshot=None
             raise ValueError("Extra actions after matching verification")
     end = ("verified" if env.finished(obs) else
            "max_tool_calls" if len(actions) == limits["max_tool_calls"] else "context_limit")
+    state = progress(env, initial_faults, exempt)
     expected = dict(success=env.success, errors=errors, repeated_errors=repeats, termination=end,
-                    reward=reward(env.success, repeats, len(actions)))
+                    reward=reward(env.success, repeats, len(actions), state))
+    if state is not None:
+        expected["progress"] = asdict(state)
     if not expected.items() <= row.items():
         raise ValueError(f"Replay mismatch: {row['policy']} {task.task_id}")
     if show:

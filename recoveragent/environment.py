@@ -21,14 +21,28 @@ class ChallengeSnapshot(Snapshot):
     verified: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class MultiOrderSnapshot(ChallengeSnapshot):
+    other_faults: tuple[tuple[str, tuple[str, ...]], ...]
+
+
 class OrderEnv:
     def __init__(self, task: Task):
         self.task = task
         self.orders = {o.order_id: o for o in task.orders}
         self.targets = task.targets
-        self.remaining_faults = task.fault_plan
+        self.faults = task.faults_by_order
         self.verified = set()
         self.rng = Random(task.seed)
+
+    @property
+    def remaining_faults(self) -> tuple[str, ...]:
+        """Primary order queue, retained for the MVP and challenge replay protocols."""
+        return self.faults[self.task.target_id]
+
+    @property
+    def fault_count(self) -> int:
+        return sum(map(len, self.faults.values()))
 
     @property
     def pending_fault(self) -> str:
@@ -37,19 +51,29 @@ class OrderEnv:
     def snapshot(self) -> Snapshot:
         common = self.task, tuple(self.orders.values()), self.pending_fault, self.rng.getstate()
         if self.task.strict:
-            return ChallengeSnapshot(*common, self.remaining_faults[1:], tuple(sorted(self.verified)))
+            info = self.remaining_faults[1:], tuple(sorted(self.verified))
+            if len(self.faults) > 1:
+                other = tuple((k, q) for k, q in self.faults.items() if k != self.task.target_id)
+                return MultiOrderSnapshot(*common, *info, other)
+            return ChallengeSnapshot(*common, *info)
         return Snapshot(*common)  # Keep the original MVP JSONL schema.
 
     @classmethod
     def restore(cls, state: Snapshot) -> "OrderEnv":
         env = cls(state.task)
         env.orders = {o.order_id: o for o in state.orders}
-        env.remaining_faults = () if state.pending_fault == "none" else (state.pending_fault,)
-        if env.task.strict != isinstance(state, ChallengeSnapshot):
+        primary = env.task.target_id
+        env.faults[primary] = () if state.pending_fault == "none" else (state.pending_fault,)
+        if (env.task.strict != isinstance(state, ChallengeSnapshot)
+                or (len(env.faults) > 1) != isinstance(state, MultiOrderSnapshot)):
             raise ValueError("Snapshot does not match task protocol")
         if isinstance(state, ChallengeSnapshot):
-            env.remaining_faults += state.later_faults
+            env.faults[primary] += state.later_faults
             env.verified = set(state.verified)
+        if isinstance(state, MultiOrderSnapshot):
+            if dict(state.other_faults).keys() != env.faults.keys() - {primary}:
+                raise ValueError("Snapshot is missing an independent fault queue")
+            env.faults.update(state.other_faults)
         env.rng.setstate(state.rng_state)
         return env
 
@@ -79,9 +103,10 @@ class OrderEnv:
             return 0
         expected = {order.order_id: order.address for order in self.task.orders} | self.targets
         wrong = {key for key, address in expected.items() if self.orders[key].address != address}
-        forced = sum(f in {"conflict", "temporary"} for f in self.remaining_faults)
+        forced = sum(f in {"conflict", "temporary"} for key, queue in self.faults.items()
+                     if key in wrong for f in queue)
         checks = len(self.targets.keys() - self.verified) if self.task.strict else 0
-        return len(wrong) + (forced if self.task.target_id in wrong else 0) + checks
+        return len(wrong) + forced + checks
 
     def execute(self, call: Call) -> dict:
         try:
@@ -109,12 +134,13 @@ class OrderEnv:
 
         if args["version"] != order.version:
             return error("version_conflict", "Stale version")
-        if order.order_id == self.task.target_id:
+        queue = self.faults.get(order.order_id)
+        if queue:
             # A regional input constraint persists until a valid address is supplied.
-            if self.pending_fault == "argument" and not args["address"].startswith("CN:"):
+            fault = queue[0]
+            if fault == "argument" and not args["address"].startswith("CN:"):
                 return error("invalid_argument", "Regional address format requires CN: before the street")
-            fault = self.pending_fault
-            self.remaining_faults = self.remaining_faults[1:]
+            self.faults[order.order_id] = queue[1:]
             if fault == "temporary":
                 return error("temporary_failure", "Service temporarily unavailable. No write occurred.")
             if fault == "conflict":

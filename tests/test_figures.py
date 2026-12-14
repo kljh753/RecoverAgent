@@ -1,4 +1,4 @@
-"""The three paper figures must regenerate offline from the public checkout."""
+"""The paper figures must regenerate offline from the public checkout."""
 
 import re
 import subprocess
@@ -14,7 +14,7 @@ def test_readme_figures_are_current_and_self_contained():
     subprocess.run([sys.executable, "-S", "-m", "scripts.figures", "--check"], cwd=ROOT, check=True)
     readme = (ROOT / "README.md").read_text("utf-8")
     images = re.findall(r"!\[[^\]]+\]\((assets/figures/[^)]+\.svg)\)", readme)
-    assert {"recovery-training.svg", "training-groups.svg", "challenge-results.svg"} <= {
+    assert {"recovery-training.svg", "training-groups.svg", "challenge-results.svg", "phase5-development.svg"} <= {
         Path(name).name for name in images}
     for image in images:
         root = ET.parse(ROOT / image).getroot()

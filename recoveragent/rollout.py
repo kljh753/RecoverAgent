@@ -8,7 +8,7 @@ from typing import Callable
 from .environment import OrderEnv, Snapshot
 from .protocol import STRICT_SYSTEM, SYSTEM, Call, error, parse_call
 from .recovery import Origin, RecoveryPoint
-from .reward import reward
+from .reward import Progress, progress, reward
 from .tasks import Task
 
 
@@ -42,6 +42,7 @@ class Trajectory:
     success: bool = False
     final_orders: tuple = ()
     origin: Origin | None = None
+    progress: Progress | None = None
 
     def append_context(self, ids: list[int]) -> None:
         self.tokens.extend(ids)
@@ -54,12 +55,14 @@ class Trajectory:
 
     @property
     def reward(self) -> float:
-        return reward(self.success, self.repeated_errors, len(self.steps))
+        return reward(self.success, self.repeated_errors, len(self.steps), self.progress)
 
     def record(self) -> dict:
         row = asdict(self)
         if self.origin is None:
             row.pop("origin")  # Preserve the Phase 2 format for normal trajectories.
+        if self.progress is None:
+            row.pop("progress")
         return row | dict(reward=self.reward, tool_calls=len(self.steps),
                           repeated_errors=self.repeated_errors,
                           generated_tokens=sum(self.mask),
@@ -131,6 +134,7 @@ def rollout(task: Task, tokenizer, sample: Callable[[list[int], int], Generation
         raise ValueError("Initial prompt does not fit the context budget")
 
     failures = set()  # Charge repetitions only within the newly generated segment.
+    initial_faults, exempt = env.fault_count, 0
     for turn in range(max_tool_calls):
         start = len(trace.tokens)
         budget = min(max_assistant_tokens, max_sequence_tokens - start)
@@ -147,7 +151,9 @@ def rollout(task: Task, tokenizer, sample: Callable[[list[int], int], Generation
         body = ids[:-1] if ids[-1] == tokenizer.eos_token_id else ids
         text = tokenizer.decode(body, skip_special_tokens=False)
         action = text.rsplit("</think>", 1)[-1] if enable_thinking else text
+        before = env.fault_count
         call, obs, repeated = execute_action(env, action, failures)
+        exempt += int(repeated and env.fault_count < before)
         snapshot = None if obs["ok"] else env.snapshot()
         trace.steps.append(Step(start, len(trace.tokens), text, output.stop_reason,
                                 call, obs, repeated, snapshot))
@@ -163,5 +169,6 @@ def rollout(task: Task, tokenizer, sample: Callable[[list[int], int], Generation
         trace.append_context(feedback)
 
     trace.success = env.success
+    trace.progress = progress(env, initial_faults, exempt)
     trace.final_orders = tuple(env.orders.values())
     return trace

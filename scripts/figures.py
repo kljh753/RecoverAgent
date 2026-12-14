@@ -5,13 +5,16 @@ import json
 from html import escape
 from pathlib import Path
 
-from recoveragent.tasks import make_tasks
+from recoveragent.hard_tasks import KINDS
+from recoveragent.tasks import evaluation_tasks, make_tasks
 from scripts.challenge import FACTORS, factors, replay_split
+from scripts.phase5 import development_results
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MVP = ROOT / "reports/mvp"
 CHALLENGE = ROOT / "reports/challenge"
+PHASE5 = ROOT / "reports/phase5"
 OUT = ROOT / "assets/figures"
 
 INK, MUTED, RULE = "#162C46", "#50657C", "#D7E1EB"
@@ -368,13 +371,73 @@ def challenge_figure():
     return f.render()
 
 
+def phase5_figure():
+    """Keep individual successes, partial progress and writes to protected orders visible."""
+    report = json.loads((PHASE5 / "summary.json").read_text("utf-8"))
+    cfg = report["protocol"]
+    rows = [json.loads(s) for s in (PHASE5 / "development.jsonl").read_text("utf-8").splitlines()]
+    scores, paired = development_results(cfg, rows, None)
+    tasks = evaluation_tasks(cfg | {"evaluation_split": "dev"})
+    cells = {(r["policy"], r["task_id"]): r for r in rows}
+    if (scores != report["development"] or paired != report["trained_vs_base"]
+            or len(tasks) != 16 or cfg["training"]["steps"] != 2):
+        raise ValueError("Expected the paired two-step development run")
+    f = Figure(399, "Paired results on multi-order tasks",
+               "Two rollouts per column, one before and one after training. Check marks mean strict "
+               "success. Fractions show incomplete verification. Crosses indicate unrequested writes.")
+    f.text(40, 53, "Paired results on multi-order tasks", 31, INK, True)
+    f.text(1238, 52, "Development set", 21, MUTED, True, "end")
+    calls = cfg["rollout"]["max_tool_calls"]
+    f.text(41, 90, f"One rollout per policy and task. Up to {calls} tool calls. Numbers identify the same task in both rows.",
+           21, MUTED)
+    f.path("M40 183 H1240 M40 325 H1240", RULE, 2)
+    f.rect(32, 253, 1215, 60, WASH, radius=10)
+    f.center(1184, 148, "Success", 21, MUTED, True)
+    for policy, label, y, color in [("base", "Qwen3.5-4B", 220, BLUE),
+                                    ("trained", "+ 2 LoRA steps", 282, VIOLET)]:
+        f.text(41, y + 8, label, 22, color, True)
+        f.center(1184, y + 8, f"{scores[policy]['successes']}/{len(tasks)}", 24, color, True)
+    labels = ("Two direct edits", "Copy address", "Swap addresses", "Three direct edits")
+    for i, (kind, label) in enumerate(zip(KINDS, labels, strict=True)):
+        center = 325 + 225 * i
+        items = [task for task in tasks if task.kind == kind]
+        if len(items) != 4:
+            raise ValueError("Expected four tasks per kind")
+        f.center(center, 134, label, 21, INK, True)
+        if i:
+            f.path(f"M{center-112} 117 V308", RULE, 1.5)
+        for j, task in enumerate(items):
+            x, key = center - 75 + 50 * j, task.task_id
+            changed = key in paired["wins"] + paired["losses"]
+            if changed:
+                f.rect(x - 23, 190, 46, 120, LILAC, VIOLET, 16, 1.8, "5 4")
+            f.center(x, 169, key[-2:], 18, VIOLET if changed else MUTED, changed)
+            for policy, y in (("base", 220), ("trained", 282)):
+                row = cells[policy, key]
+                p = row["progress"]
+                if row["success"] or not p["protected_ok"]:
+                    f.outcome(x, y, row["success"])
+                else:
+                    f.center(x, y + 7, f"{p['verified']}/{p['requested']}", 20, MUTED, True)
+    f.outcome(55, 361, True)
+    f.text(83, 368, "Complete", 20)
+    f.text(237, 368, "1/2", 20, MUTED, True)
+    f.text(284, 368, "Verified / requested", 20)
+    f.outcome(556, 361, False)
+    f.text(583, 368, "Unrequested write", 20)
+    f.rect(838, 346, 30, 30, LILAC, VIOLET, 9, 1.8, "5 4")
+    f.text(881, 368, "Changed success outcome", 20)
+    return f.render()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check SVGs without modifying files")
     args = parser.parse_args()
     figures = {"recovery-training.svg": recovery_figure(),
                "training-groups.svg": training_figure(),
-               "challenge-results.svg": challenge_figure()}
+               "challenge-results.svg": challenge_figure(),
+               "phase5-development.svg": phase5_figure()}
     for name, svg in figures.items():
         path = OUT / name
         if args.check:
