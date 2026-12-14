@@ -5,16 +5,20 @@ import json
 from html import escape
 from pathlib import Path
 
+from recoveragent.environment import OrderEnv
 from recoveragent.hard_tasks import KINDS
-from recoveragent.tasks import evaluation_tasks, make_tasks
+from recoveragent.rollout import execute_action
+from recoveragent.tasks import evaluation_tasks, make_tasks, training_tasks
 from scripts.challenge import FACTORS, factors, replay_split
 from scripts.phase5 import development_results
+from scripts.phase6 import test_results
 
 
 ROOT = Path(__file__).resolve().parents[1]
 MVP = ROOT / "reports/mvp"
 CHALLENGE = ROOT / "reports/challenge"
 PHASE5 = ROOT / "reports/phase5"
+PHASE6 = ROOT / "reports/phase6"
 OUT = ROOT / "assets/figures"
 
 INK, MUTED, RULE = "#162C46", "#50657C", "#D7E1EB"
@@ -430,14 +434,191 @@ def phase5_figure():
     return f.render()
 
 
+def phase6_result_figure(report, rows):
+    """Each dot is one observed test outcome. Pairwise bars use the same customers."""
+    cfg = report["protocol"]
+    scores, comparisons = test_results(cfg, rows)
+    if scores != report["evaluation"] or comparisons != report["comparisons"]:
+        raise ValueError("Mismatched formal test report")
+    tasks = evaluation_tasks(cfg | {"evaluation_split": "test"})
+    by_kind = {kind: [t.task_id for t in tasks if t.kind == kind] for kind in KINDS}
+    if len(tasks) != 64 or any(len(keys) != 16 for keys in by_kind.values()):
+        raise ValueError("Expected 16 independent customers for each task type")
+    outcomes = {(r["policy"], r["task_id"]): r["success"] for r in rows}
+    labels = (("base", "Base", MUTED), ("grpo", "GRPO", BLUE),
+              ("recovery", "Recovery", VIOLET), ("margin", "Recovery + 1", VIOLET))
+    f = Figure(688, "Paired results on 64 unseen customers",
+               "Each column tracks one customer's strict outcome across four policies. "
+               "Lower bars partition the same 64 pairs into wins, ties and losses for the first policy.")
+    f.heading(38, 57, "A", "Strict success on 64 unseen customers", BLUE)
+    f.text(40, 96, "One customer per column. Each policy gets one attempt per customer.", 21, MUTED)
+
+    def mark(x, y, ok):
+        if ok:
+            f.dot(x, y, 4.3, TEAL)
+        else:
+            f.path(f"M{x-3.4} {y-3.4} l6.8 6.8 m0 -6.8 l-6.8 6.8", RUST, 2.5)
+
+    mark(944, 48, True)
+    f.text(963, 55, "Complete", 20)
+    mark(1094, 48, False)
+    f.text(1112, 55, "Incomplete", 20)
+    f.path("M40 162 H1240 M40 352 H1240", RULE, 2)
+    f.rect(32, 217, 1215, 42, PALE, radius=9)
+    f.rect(32, 309, 1215, 42, WASH, radius=9)
+    f.text(40, 143, "Policy", 20, MUTED, True)
+    f.center(1195, 143, "Total", 20, INK, True)
+    for j, (policy, name, color) in enumerate(labels):
+        y = 191 + j * 46
+        f.text(40, y + 7, name, 21, color, True)
+        f.center(1195, y + 7, f"{scores[policy]['successes']}/64", 22, color, True)
+    for k, (kind, title) in enumerate(zip(KINDS, ("Two edits", "Copy address", "Swap addresses",
+                                                "Three edits"), strict=True)):
+        x = 210 + 233 * k
+        f.center(x + 101, 143, title, 20, INK, True)
+        f.path(f"M{x-13} 123 V341", RULE, 1.5)
+        for j, (policy, _, _) in enumerate(labels):
+            y = 191 + j * 46
+            for i, key in enumerate(by_kind[kind]):
+                mark(x + 10 * i + (5 if i >= 8 else 0), y, outcomes[policy, key])
+            f.text(x + 208, y + 6, f"{scores[policy]['by_condition'][kind]['successes']}/16",
+                   17, INK, True, "end")
+    f.path("M1131 123 V341", RULE, 1.5)
+    f.heading(38, 413, "B", "Paired comparisons after 20 updates", VIOLET)
+    f.text(1240, 413, "Recovery + 1 requires one spare call at the fork.", 20, MUTED, False, "end")
+    f.text(40, 468, "First vs. second policy", 19, MUTED, True)
+    for x, label, color in ((755, "Wins", TEAL), (845, "Ties", MUTED), (935, "Losses", RUST),
+                            (1051, "Δ (pp)", INK), (1187, "Holm p", INK)):
+        f.center(x, 468, label, 19, color, True)
+    f.path("M40 483 H1240 M40 621 H1240", RULE, 2)
+    for j, (key, title) in enumerate((
+            ("margin_vs_recovery", "Recovery + 1 vs. Recovery"),
+            ("recovery_vs_grpo", "Recovery vs. GRPO"),
+            ("margin_vs_grpo", "Recovery + 1 vs. GRPO"))):
+        y, pair = 507 + j * 45, comparisons[key]
+        f.text(40, y + 7, title, 20, INK, True)
+        left = 310
+        parts = (len(pair["wins"]), pair["ties"], len(pair["losses"]))
+        for x, count, color in zip((755, 845, 935), parts, (TEAL, "#CBD7E3", RUST), strict=True):
+            if count:
+                f.rect(left, y - 8, count * 6, 16, color, radius=2)
+            left += count * 6
+            f.center(x, y + 7, count, 20, MUTED if x == 845 else color, True)
+        delta = pair["delta_pp"]
+        f.center(1051, y + 7, f"{delta:+.2f}" if delta else "0.00", 20, INK, True)
+        p = pair["holm_p"]
+        f.center(1187, y + 7, f"{p:.3f}" if p >= .001 else "<0.001", 20, INK)
+    f.text(40, 662, "Differences are in percentage points. Two-sided exact McNemar tests, Holm-adjusted across the three comparisons.",
+           20, MUTED)
+    return f.render()
+
+
+def phase6_fork_figure(cfg, rows):
+    """Draw the first mixed-outcome group of the ordinary recovery arm."""
+    key = "train-p6-swap-0010"
+    group = [r for r in rows if r["batch"] == 4 and r["task_id"] == key]
+    kids = [r for r in group if "origin" in r]
+    origin = kids[0]["origin"]
+    parent, = [r for r in group if "origin" not in r and r["branch"] == origin["source_branch"]]
+    child, = [r for r in kids if r["success"]]
+    if (len(kids) != 4 or any(r["origin"] != origin for r in kids) or parent["success"]
+            or origin["error_turn"] != 4 or origin["error"] != "version_conflict"):
+        raise ValueError("Expected the original failed order swap")
+    task, = [t for t in training_tasks(cfg) if t.task_id == key]
+    left_calls = cfg["rollout"]["max_tool_calls"] - origin["error_turn"]
+    mean = sum(r["reward"] for r in kids) / len(kids)
+    if any(abs(r["reward"] - mean - r["advantage"]) > 1e-12 for r in kids):
+        raise ValueError("Incorrect advantages in training example")
+    env, errors = OrderEnv(task), set()
+    history = [execute_action(env, action, errors) for action in parent["actions"][:4]]
+    left, right = [step[1]["order"] for step in history[1:3]]
+    if left["item"] != "lamp" or right["item"] != "keyboard" or history[-1][1].get("ok"):
+        raise ValueError("Unexpected prefix for the swap")
+    trace, failures = [], set()
+    for action in child["actions"]:
+        call, obs, _ = execute_action(env, action, failures)
+        item = env.orders[call.arguments["order_id"]].item
+        if call.name == "get_order":
+            label, detail = f"Read {item}", f"Version {obs['order']['version']}"
+        elif call.name == "update_order":
+            label = f"{item.title()} · v{call.arguments['version']}"
+            detail = {"temporary_failure": "Temp. failure", "version_conflict": "Version conflict",
+                      None: "Saved"}[obs.get("error")]
+        else:
+            label, detail = f"Check {item}", "Verified"
+            if not obs.get("matches"):
+                raise ValueError("Expected a matching check")
+        trace.append((label, detail, obs["ok"]))
+    if len(trace) != 8 or not env.success:
+        raise ValueError("Expected the original eight-step successful continuation")
+
+    f = Figure(578, "Recovering an address swap",
+               "A failed write used the wrong lamp version. Four suffixes share its error feedback. "
+               "Only one swapped and verified both addresses. The lower timeline shows those eight calls.")
+    f.text(40, 54, "Recovering an address swap", 32, INK, True)
+    f.text(1240, 52, f"Training batch 4   /   {key}", 21, MUTED, True, "end")
+    f.heading(40, 117, "A", "Shared error prefix", BLUE)
+    f.text(517, 116, f"{origin['prefix_length']} tokens", 20, MUTED, True, "end")
+    f.rect(40, 143, 480, 205, PALE, "#C5D9EF", 15)
+    for i, label in enumerate(("List customer orders", f"Read lamp · v{left['version']}",
+                               f"Read keyboard · v{right['version']}")):
+        y = 176 + 47 * i
+        f.dot(73, y - 7, 13, BLUE)
+        f.center(73, y - 1, i + 1, 17, WHITE, True)
+        f.text(100, y, label, 20, INK, True)
+        if i:
+            f.text(494, y, (left, right)[i - 1]["address"], 20, MUTED, False, "end")
+    f.rect(50, 287, 460, 50, APRICOT, radius=10)
+    f.dot(73, 312, 13, RUST)
+    f.center(73, 318, 4, 17, WHITE, True)
+    f.text(100, 319, f"Write lamp · v{history[-1][0].arguments['version']}", 20, RUST, True)
+    f.text(494, 319, "Version conflict", 20, RUST, True, "end")
+
+    f.heading(638, 117, "B", "Four independent continuations", VIOLET)
+    for x, label in ((683, "Branch"), (796, "Calls"), (920, "Outcome"), (1060, "Reward"), (1185, "Advantage")):
+        f.center(x, 164, label, 19, MUTED, True)
+    f.path("M632 178 H1240", RULE, 2)
+    f.path("M520 312 H570 V202", VIOLET, 2.5)
+    for i, r in enumerate(kids):
+        y = 202 + i * 41
+        if r["success"]:
+            f.rect(630, y - 19, 612, 39, MINT, radius=10)
+        f.path(f"M570 {y} H619", VIOLET, 2.5)
+        f.arrow(620, y, VIOLET)
+        f.dot(570, y, 4.3, VIOLET)
+        f.center(683, y + 7, r["branch"], 20, INK, True)
+        f.center(796, y + 7, f"{len(r['actions'])}/{left_calls}", 20)
+        f.center(920, y + 7, "Success" if r["success"] else "Failure", 20,
+                 TEAL if r["success"] else RUST, True)
+        f.center(1060, y + 7, f"{r['reward']:+.2f}", 20)
+        f.center(1185, y + 7, f"{r['advantage']:+.2f}", 20, VIOLET, True)
+    f.path("M570 312 V325", VIOLET, 2.5)
+    f.heading(40, 405, "C", "Successful suffix", TEAL)
+    f.text(1240, 405, "The original rollout failed. This branch completed both checks.", 20, MUTED, False, "end")
+    for i, (label, detail, ok) in enumerate(trace):
+        x = 108 + 152 * i
+        if i < 7:
+            f.path(f"M{x+22} 488 h103", RULE, 3)
+            f.arrow(x + 130, 488, "#93A9BE")
+        f.center(x, 454, label, 19, INK, True)
+        f.outcome(x, 488, ok)
+        f.center(x, 539, detail, 19, TEAL if ok else RUST, True)
+    return f.render()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check SVGs without modifying files")
     args = parser.parse_args()
+    formal = json.loads((PHASE6 / "summary.json").read_text("utf-8"))
+    evaluation = [json.loads(s) for s in (PHASE6 / "evaluation.jsonl").read_text("utf-8").splitlines()]
+    recovery = [json.loads(s) for s in (PHASE6 / "training-recovery.jsonl").read_text("utf-8").splitlines()]
     figures = {"recovery-training.svg": recovery_figure(),
                "training-groups.svg": training_figure(),
                "challenge-results.svg": challenge_figure(),
-               "phase5-development.svg": phase5_figure()}
+               "phase5-development.svg": phase5_figure(),
+               "phase6-results.svg": phase6_result_figure(formal, evaluation),
+               "phase6-fork.svg": phase6_fork_figure(formal["protocol"], recovery)}
     for name, svg in figures.items():
         path = OUT / name
         if args.check:

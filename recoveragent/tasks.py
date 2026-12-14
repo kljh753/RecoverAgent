@@ -65,22 +65,24 @@ def make_tasks(split: str, count: int, seed: int = 42) -> list[Task]:
 
 
 def training_tasks(cfg: dict) -> list[Task]:
-    if cfg.get("suite") == "phase5":
+    if cfg.get("suite") in ("phase5", "phase6"):
         from .hard_tasks import hard_tasks
 
-        return hard_tasks("train", cfg["tasks"]["train"], cfg["seed"])
+        return hard_tasks("train", cfg["tasks"]["train"], cfg["seed"], formal=cfg["suite"] == "phase6")
     if cfg.get("suite", "mvp") != "mvp":
-        raise ValueError("Only MVP and Phase 5 support training")
+        raise ValueError("Training is not supported for this suite")
     return make_tasks("train", cfg["tasks"]["train"], cfg["seed"])
 
 
 def evaluation_tasks(cfg: dict) -> list[Task]:
-    if cfg.get("suite") == "phase5":
+    if cfg.get("suite") in ("phase5", "phase6"):
         from .hard_tasks import hard_tasks
 
-        if cfg.get("evaluation_split") != "dev":
-            raise ValueError("Phase 5 uses only the dev split for evaluation")
-        return hard_tasks("dev", cfg["tasks"]["dev"], cfg["seed"])
+        formal = cfg["suite"] == "phase6"
+        split = "test" if formal else "dev"
+        if cfg.get("evaluation_split") != split:
+            raise ValueError(f"Use only the {split} split for this suite")
+        return hard_tasks(split, cfg["tasks"][split], cfg["seed"], formal=formal)
     if cfg.get("suite") == "challenge":
         from .challenge import challenge_tasks
 

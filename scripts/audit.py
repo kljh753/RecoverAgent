@@ -14,6 +14,7 @@ from recoveragent.advantages import group_advantages
 from recoveragent.experiment import sampling_seed, summarize
 from recoveragent.recovery import recovery_slots, select_points
 from recoveragent.rollout import Generation, rollout
+from recoveragent.schedule import arm_config
 from recoveragent.tasks import evaluation_tasks, training_tasks
 from recoveragent.trainer import build_datum, recovery_metrics, training_batches
 
@@ -134,20 +135,34 @@ def compare_selection(traces, cfg, batch):
                    extra_candidates_when_short=new_count - old_count if len(original) < slots else 0)
 
 
+def compare_margins(traces, cfg, batch):
+    """Hold the ordinary draws fixed. Never include a fourth task sampled as a fallback."""
+    original = arm_config(cfg, "recovery")
+    settings = original["training"]
+    size = (settings["groups_per_batch"] - recovery_slots(settings)) * settings["group_size"]
+    first = traces[:size]
+    regular, before = select_points(first, original, batch)
+    guarded, after = select_points(first, arm_config(cfg, "margin"), batch)
+    return Counter(batches=1, candidates_before=before, candidates_after=after,
+                   fewer_candidates=int(after < before), changed_choice=int(regular != guarded),
+                   lost_slot=int(bool(regular) and not guarded))
+
+
 def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
     def read(name):
         return [json.loads(s) for s in (root / f"{name}.jsonl").read_text("utf-8").splitlines()]
 
     run, = read("run")
     cfg = run["config"]
-    if cfg.get("suite") == "phase5":
+    if cfg.get("suite") in ("phase5", "phase6"):
         from recoveragent.hard_tasks import protocol_digest
 
-        if run.get("protocol_digest") != protocol_digest(cfg):
-            raise ValueError("Phase 5 task or prompt protocol mismatch")
+        if (run.get("protocol_digest") != protocol_digest(cfg)
+                or (cfg["suite"] == "phase6" and run["protocol_digest"] != cfg["protocol_digest"])):
+            raise ValueError("Task or prompt protocol mismatch")
     metrics = read("metrics")
     training = "updates" in metrics[0]
-    selection = Counter()
+    selection, margins = Counter(), Counter()
     if compare_selectors and not training:
         raise ValueError("Selector comparison is for training logs only")
     dataset = training_tasks(cfg) if training else evaluation_tasks(cfg)
@@ -182,7 +197,10 @@ def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
             if not extra.items() <= logged.items():
                 raise ValueError("Recovery metric mismatch")
             if compare_selectors:
-                selection.update(compare_selection(traces, cfg, index))
+                if cfg.get("suite") == "phase6":
+                    margins.update(compare_margins(traces, cfg, index))
+                if cfg.get("suite") != "phase6" or recovery_slots(cfg["training"]):
+                    selection.update(compare_selection(traces, cfg, index))
             records, tokens = audit_groups(traces, recovered, cfg["training"], index, logged)
             if updates >= cfg["training"]["steps"]:
                 raise ValueError("Batch after final update")
@@ -244,8 +262,11 @@ def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
     print(root, "replay OK", len(all_traces), "traces including",
           sum(t.origin is not None for t in all_traces), "suffixes, recovery loss tokens",
           sum(m.get("recovery/loss_tokens", 0) for m in metrics), "estimated CNY", cost)
-    if compare_selectors:
+    if selection:
         print("Counterfactual selection only, no new rollouts or gradients:", dict(selection))
+    if margins:
+        print("Zero vs one spare call on the same ordinary groups:", dict(margins))
+        return dict(margins)
 
 
 if __name__ == "__main__":

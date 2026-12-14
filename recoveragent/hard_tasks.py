@@ -1,4 +1,4 @@
-"""Phase 5 training and development worlds. No published test customers or templates."""
+"""Strict multi-order worlds with independent customers and held-out instruction styles."""
 
 import json
 from dataclasses import asdict, dataclass
@@ -49,13 +49,23 @@ class HardTask(Task):
         if self.kind == "swap":
             a, b = (items[k] for k, _ in changes)
             request = f"Exchange the original delivery addresses of the {a} and the {b}."
+            if self.template == "manifest":
+                request = f"- {a} and {b} | swap their original addresses"
+            elif self.template == "email":
+                request = (f"The {a} should go to the old address of the {b}, "
+                           f"and the {b} to the old address of the {a}.")
         else:
             edits = []
             for key, address in changes:
                 if self.kind == "copy" and key == self.target_id:
                     address = f"the original address on the {items[self.reference_id]} order"
-                edits.append(f"Send the {items[key]} to {address}.")
-            request = " ".join(edits)
+                if self.template == "manifest":
+                    edits.append(f"- {items[key]} | {address}")
+                elif self.template == "email":
+                    edits.append(f"Please deliver my {items[key]} to {address}.")
+                else:
+                    edits.append(f"Send the {items[key]} to {address}.")
+            request = ("\n" if self.template == "manifest" else " ").join(edits)
         customer = self.orders[0].customer
         if self.template == "dispatch":
             return (f"Dispatch request for {customer}. {request} Keep all other orders unchanged. "
@@ -66,18 +76,30 @@ class HardTask(Task):
         if self.template == "memo":
             return (f"Delivery amendments | account {customer}\n{request}\n"
                     "Check each new destination after saving. All unlisted orders must stay as they are.")
-        raise ValueError("Unknown Phase 5 instruction template")
+        if self.template == "manifest":
+            return (f"Delivery change list for {customer}\nItem | New destination\n{request}\n"
+                    "Edit only the listed items. Verify every change after saving.")
+        if self.template == "email":
+            return (f"I'm writing about account {customer}. {request} Please leave everything else "
+                    "untouched and check each updated shipping address.")
+        raise ValueError("Unknown instruction template")
 
 
-def hard_tasks(split: str, count: int, seed: int) -> list[HardTask]:
+def hard_tasks(split: str, count: int, seed: int, *, formal=False) -> list[HardTask]:
     """Each four-task block covers all skills and fault chains. Each 16 covers their product."""
-    if split not in ("train", "dev") or not 1 <= count <= 1000:
-        raise ValueError("Phase 5 supports 1 to 1000 training or development customers")
+    phase = 6 if formal else 5
+    if split not in ("train", "test" if formal else "dev") or not 1 <= count <= 1000:
+        raise ValueError(f"Invalid split or customer count for Phase {phase}")
+    if formal:
+        # Customer labels do not encode the skill or fault pair.
+        serials = Random(f"phase6/{seed}/{split}/ids").sample(range(1000), count)
     tasks = []
     for i in range(count):
-        rng = Random(f"phase5/{seed}/{split}/{i}")
+        rng = Random(f"phase{phase}/{seed}/{split}/{i}")
         serial = (8000 if split == "train" else 9000) + i
-        customer = f"C{50000 + serial}"
+        if formal:
+            serial = (3000 if split == "train" else 5000) + serials[i]
+        customer = f"C{(70000 if formal else 50000) + serial}"
         items = rng.sample(["lamp", "keyboard", "chair", "camera", "watch", "mug"], 6)
         numbers = rng.sample(range(1, 999), 6)
         orders = tuple(Order(f"O{serial}{j}{rng.randrange(100, 1000)}", customer, item,
@@ -100,16 +122,34 @@ def hard_tasks(split: str, count: int, seed: int) -> list[HardTask]:
         if kind in {"swap", "triple"}:
             extra = ("temporary", "conflict")[(i // 4 + i // 16) % 2]
         template = rng.choice(("dispatch", "agent")) if split == "train" else "memo"
-        tasks.append(HardTask(f"{split}-p5-{kind}-{i:04}", orders, first.order_id, a, fault,
-                              rng.getrandbits(64), kind, tuple(additional), follow, extra,
-                              third.order_id if kind == "copy" else None, template, rng.choice((True, False))))
+        env_seed, reverse = rng.getrandbits(64), rng.choice((True, False))
+        if formal:
+            # Across each 64 customers, two independent replicas per skill × chain × style.
+            template = (("dispatch", "agent")[(i // 16 + i) % 2] if split == "train"
+                        else ("manifest", "email")[(i // 16) % 2])
+            reverse = bool((i // 32 + i // 4 + i) % 2)
+            if extra:
+                extra = ("temporary", "conflict")[(i // 32 + i // 16 + i) % 2]
+        tasks.append(HardTask(f"{split}-p{phase}-{kind}-{i:04}", orders, first.order_id, a, fault,
+                              env_seed, kind, tuple(additional), follow, extra,
+                              third.order_id if kind == "copy" else None, template, reverse))
     return tasks
 
 
 def protocol_digest(cfg: dict) -> str:
     """Freeze both splits, prompts and settings independently of which split is running."""
-    settings = {k: v for k, v in cfg.items() if k != "evaluation_split"}
+    formal = cfg.get("suite") == "phase6"
+    settings = {k: v for k, v in cfg.items() if k not in ("evaluation_split", "protocol_digest")}
+    if formal:
+        # Only the arm-specific switches may differ between the three training runs.
+        from .schedule import ARMS, training_batches
+
+        settings["training"] = {k: v for k, v in cfg["training"].items()
+                                if k not in ("recovery_enabled", "min_spare_calls")}
+        settings["arms"] = ARMS
+        settings["batches"] = [[t.task_id for t in block] for _, block in training_batches(cfg)]
     worlds = [dict(task=asdict(t), instruction=t.instruction)
-              for split in ("train", "dev") for t in hard_tasks(split, cfg["tasks"][split], cfg["seed"])]
+              for split in ("train", "test" if formal else "dev")
+              for t in hard_tasks(split, cfg["tasks"][split], cfg["seed"], formal=formal)]
     data = dict(config=settings, system=STRICT_SYSTEM, worlds=worlds)
     return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

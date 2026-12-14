@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="578" viewBox="0 0 1280 578" role="img" aria-labelledby="title desc">
+<title id="title">Recovering an address swap</title>
+<desc id="desc">A failed write used the wrong lamp version. Four suffixes share its error feedback. Only one swapped and verified both addresses. The lower timeline shows those eight calls.</desc>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="1" y="1" width="1278" height="576" rx="18" fill="#FFFFFF" stroke="#D7E1EB" stroke-width="2"/>
+<text x="40" y="54" fill="#162C46" font-size="32" font-weight="700" text-anchor="start">Recovering an address swap</text>
+<text x="1240" y="52" fill="#50657C" font-size="21" font-weight="700" text-anchor="end">Training batch 4   /   train-p6-swap-0010</text>
+<circle cx="55" cy="109" r="15" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="55" y="116" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">A</text>
+<text x="83" y="117" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Shared error prefix</text>
+<text x="517" y="116" fill="#50657C" font-size="20" font-weight="700" text-anchor="end">621 tokens</text>
+<rect x="40" y="143" width="480" height="205" rx="15" fill="#F2F7FD" stroke="#C5D9EF" stroke-width="1.6"/>
+<circle cx="73" cy="169" r="13" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="73" y="175" fill="#FFFFFF" font-size="17" font-weight="700" text-anchor="middle">1</text>
+<text x="100" y="176" fill="#162C46" font-size="20" font-weight="700" text-anchor="start">List customer orders</text>
+<circle cx="73" cy="216" r="13" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="73" y="222" fill="#FFFFFF" font-size="17" font-weight="700" text-anchor="middle">2</text>
+<text x="100" y="223" fill="#162C46" font-size="20" font-weight="700" text-anchor="start">Read lamp · v8</text>
+<text x="494" y="223" fill="#50657C" font-size="20" font-weight="400" text-anchor="end">115 Oak Road</text>
+<circle cx="73" cy="263" r="13" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="73" y="269" fill="#FFFFFF" font-size="17" font-weight="700" text-anchor="middle">3</text>
+<text x="100" y="270" fill="#162C46" font-size="20" font-weight="700" text-anchor="start">Read keyboard · v3</text>
+<text x="494" y="270" fill="#50657C" font-size="20" font-weight="400" text-anchor="end">531 Oak Road</text>
+<rect x="50" y="287" width="460" height="50" rx="10" fill="#FDEADB" stroke="none" stroke-width="1.6"/>
+<circle cx="73" cy="312" r="13" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<text x="73" y="318" fill="#FFFFFF" font-size="17" font-weight="700" text-anchor="middle">4</text>
+<text x="100" y="319" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="start">Write lamp · v9</text>
+<text x="494" y="319" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="end">Version conflict</text>
+<circle cx="653" cy="109" r="15" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="653" y="116" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">B</text>
+<text x="681" y="117" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Four independent continuations</text>
+<text x="683" y="164" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Branch</text>
+<text x="796" y="164" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Calls</text>
+<text x="920" y="164" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Outcome</text>
+<text x="1060" y="164" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Reward</text>
+<text x="1185" y="164" fill="#50657C" font-size="19" font-weight="700" text-anchor="middle">Advantage</text>
+<path d="M632 178 H1240" fill="none" stroke="#D7E1EB" stroke-width="2"/>
+<path d="M520 312 H570 V202" fill="none" stroke="#7052B3" stroke-width="2.5"/>
+<path d="M570 202 H619" fill="none" stroke="#7052B3" stroke-width="2.5"/>
+<path d="M610 196 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<circle cx="570" cy="202" r="4.3" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="683" y="209" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">0</text>
+<text x="796" y="209" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">12/12</text>
+<text x="920" y="209" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="middle">Failure</text>
+<text x="1060" y="209" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">-0.12</text>
+<text x="1185" y="209" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">-0.26</text>
+<path d="M570 243 H619" fill="none" stroke="#7052B3" stroke-width="2.5"/>
+<path d="M610 237 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<circle cx="570" cy="243" r="4.3" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="683" y="250" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">1</text>
+<text x="796" y="250" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">12/12</text>
+<text x="920" y="250" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="middle">Failure</text>
+<text x="1060" y="250" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">-0.12</text>
+<text x="1185" y="250" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">-0.26</text>
+<path d="M570 284 H619" fill="none" stroke="#7052B3" stroke-width="2.5"/>
+<path d="M610 278 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<circle cx="570" cy="284" r="4.3" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="683" y="291" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">2</text>
+<text x="796" y="291" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">12/12</text>
+<text x="920" y="291" fill="#B34B1D" font-size="20" font-weight="700" text-anchor="middle">Failure</text>
+<text x="1060" y="291" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">-0.12</text>
+<text x="1185" y="291" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">-0.26</text>
+<rect x="630" y="306" width="612" height="39" rx="10" fill="#E1F5EF" stroke="none" stroke-width="1.6"/>
+<path d="M570 325 H619" fill="none" stroke="#7052B3" stroke-width="2.5"/>
+<path d="M610 319 l10 6 -10 6 Z" fill="#7052B3" stroke="#7052B3" stroke-width="1"/>
+<circle cx="570" cy="325" r="4.3" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="683" y="332" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">3</text>
+<text x="796" y="332" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">8/12</text>
+<text x="920" y="332" fill="#087966" font-size="20" font-weight="700" text-anchor="middle">Success</text>
+<text x="1060" y="332" fill="#162C46" font-size="20" font-weight="400" text-anchor="middle">+0.92</text>
+<text x="1185" y="332" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">+0.78</text>
+<path d="M570 312 V325" fill="none" stroke="#7052B3" stroke-width="2.5"/>
+<circle cx="55" cy="397" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<text x="55" y="404" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">C</text>
+<text x="83" y="405" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Successful suffix</text>
+<text x="1240" y="405" fill="#50657C" font-size="20" font-weight="400" text-anchor="end">The original rollout failed. This branch completed both checks.</text>
+<path d="M130 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M228 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="108" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Lamp · v8</text>
+<circle cx="108" cy="488" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M108 488 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="108" y="539" fill="#B34B1D" font-size="19" font-weight="700" text-anchor="middle">Temp. failure</text>
+<path d="M282 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M380 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="260" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Lamp · v8</text>
+<circle cx="260" cy="488" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M260 488 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="260" y="539" fill="#B34B1D" font-size="19" font-weight="700" text-anchor="middle">Version conflict</text>
+<path d="M434 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M532 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="412" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Read lamp</text>
+<circle cx="412" cy="488" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M412 488 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="412" y="539" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Version 11</text>
+<path d="M586 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M684 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="564" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Lamp · v11</text>
+<circle cx="564" cy="488" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M564 488 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="564" y="539" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Saved</text>
+<path d="M738 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M836 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="716" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Keyboard · v3</text>
+<circle cx="716" cy="488" r="15" fill="#B34B1D" stroke="none" stroke-width="2"/>
+<path d="M716 488 m-5 -5 10 10 m0 -10 -10 10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="716" y="539" fill="#B34B1D" font-size="19" font-weight="700" text-anchor="middle">Temp. failure</text>
+<path d="M890 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M988 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="868" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Keyboard · v3</text>
+<circle cx="868" cy="488" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M868 488 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="868" y="539" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Saved</text>
+<path d="M1042 488 h103" fill="none" stroke="#D7E1EB" stroke-width="3"/>
+<path d="M1140 482 l10 6 -10 6 Z" fill="#93A9BE" stroke="#93A9BE" stroke-width="1"/>
+<text x="1020" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Check lamp</text>
+<circle cx="1020" cy="488" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M1020 488 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1020" y="539" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Verified</text>
+<text x="1172" y="454" fill="#162C46" font-size="19" font-weight="700" text-anchor="middle">Check keyboard</text>
+<circle cx="1172" cy="488" r="15" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M1172 488 m-7 0 5 5 9 -10" fill="none" stroke="#FFFFFF" stroke-width="3.3"/>
+<text x="1172" y="539" fill="#087966" font-size="19" font-weight="700" text-anchor="middle">Verified</text>
+</g>
+</svg>

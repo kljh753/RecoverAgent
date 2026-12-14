@@ -1,0 +1,29 @@
+# Three independent LoRAs on the same 20 task blocks. CLI overrides only the two arm switches.
+suite: phase6
+model: Qwen/Qwen3.5-4B
+seed: 62027
+protocol_digest: d4e228151f5ce98a1da03b85c4a96161d15cc93b39d6f18828da9fc96398b6ea
+tasks:
+  train: 128
+  test: 64
+rollout:
+  max_tool_calls: 16
+  max_assistant_tokens: 256
+  max_sequence_tokens: 8192
+  temperature: 0.8
+  enable_thinking: false
+
+training:
+  lora_rank: 16
+  learning_rate: 1.0e-5
+  group_size: 4
+  groups_per_batch: 4
+  recovery_enabled: false
+  recovery_group_size: 4
+  recovery_sampling_ratio: 0.25
+  recovery_selection: failed_first
+  min_spare_calls: 0
+  prefer_no_pending_fault: false
+  ppo_clip: 0.2
+  steps: 20
+  max_empty_batches: 3

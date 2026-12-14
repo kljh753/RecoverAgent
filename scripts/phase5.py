@@ -120,7 +120,7 @@ def training_results(cfg, rows, evidence, show):
         reserved, remainder = divmod(len(suffixes), branches)
         if (reserved > slots or remainder or len(ordinary) != (width - reserved) * size
                 or ordinary + suffixes != batch or log["batch"] != index
-                or min(slots, log["recovery/eligible_prefixes"]) != reserved):
+                or min(slots, log["recovery/eligible_prefixes"] if slots else 0) != reserved):
             raise ValueError("Inconsistent batch composition")
         parents = {}
         tokens = recovery_tokens = 0

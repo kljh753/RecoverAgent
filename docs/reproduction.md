@@ -12,9 +12,12 @@ python -m scripts.challenge
 python -m scripts.phase5
 python -m scripts.phase5 --task dev-p5-swap-0014
 python -m scripts.phase5 --task train-p5-triple-0007
+python -S -m scripts.phase6
+python -S -m scripts.phase6 --diagnose-copy
+python -S -m scripts.phase6 --task train-p6-swap-0010
 ```
 
-`scripts.replay` 在初版订单环境中重放测试轨迹和恢复组，核对成功、奖励、错误、终止原因和配对计数。`scripts.challenge` 重放[进阶评测](challenge.md)，分开检查开发、正式测试和每个因素的配对变化。`scripts.phase5` 重放[高难度训练](phase5.md)的普通组、恢复组和两轮配对开发集。`--task` 打印指定题目的动作与反馈。以上命令无需登录或调用模型。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
+`scripts.replay` 在初版订单环境中重放测试轨迹和恢复组，核对成功、奖励、错误、终止原因和配对计数。`scripts.challenge` 重放[进阶评测](challenge.md)，分开检查开发、正式测试和每个因素的配对变化。`scripts.phase5` 重放[高难度训练](phase5.md)的普通组、恢复组和两轮配对开发集。`scripts.phase6` 重放[正式对照](phase6.md)，加 `--diagnose-copy` 可复算跨单取址的事后诊断。`--task` 打印指定题目的动作与反馈。以上命令无需登录或调用模型。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
 
 ## 2. 安装与测试
 
@@ -23,7 +26,7 @@ uv sync --locked --python 3.12
 uv run --locked python -m pytest -q
 ```
 
-开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据单独保存在 [reports/mvp](../reports/mvp/)、[reports/challenge](../reports/challenge/) 和 [reports/phase5](../reports/phase5/)。
+开发环境使用 Windows、Python 3.12、PyTRIO 0.2.12 和 SwanLab 0.10.7。测试不提交远程训练。部分测试使用预设动作或模拟 SDK 返回值，模型实测数据分阶段保存在 [reports/](../reports/)。
 
 ## 3. 配置在线采样
 
@@ -167,7 +170,41 @@ python -S -m scripts.phase5 --report results/phase5-report
 
 如要另行设计对照，`scripts.train --standard` 关闭预留恢复组，`--recovery-selection failed_only` 排除自纠来源，`--min-spare-calls 1` 给恢复点至少多留一次调用。以上三种变更均未用于已发布的 Phase 5 两步结果。另做实验时应为每种配置使用独立目录，并将参数写入新的配置文件以便审计。
 
-## 8. 从公开记录重绘 README
+## 8. Phase 6 正式对照
+
+**只读复算**用 `python -S -m scripts.phase6`。该命令只读[公开动作与汇总](../reports/phase6/)，不需要凭据。它按相同客户、相同种子配对，重新执行每个工具动作，核对每个普通组、恢复组、严格成功数和三项配对检验。加 `--task train-p6-swap-0010` 查看一次真实分叉，加 `--task test-p6-copy-0001` 对比四种策略在同一题上的动作。
+
+**重新训练和评测**需要付费。[冻结协议](phase6_protocol.md)固定数据、任务顺序、超参数、比较对象与统计方法。训练和评测的上限分别是每次 11.20 元和 2.10 元，七次合计 42 元。请先核对当前价格、账户余额和预算。三组都从基座开始。目录名用于关联原始记录，运行前确认结果目录尚不存在。
+
+```bash
+uv run --locked python -m scripts.train --config configs/phase6.yaml --standard --steps 20 --out results/phase6-train-grpo --budget-cny 11.20
+uv run --locked python -m scripts.train --config configs/phase6.yaml --recovery --min-spare-calls 0 --steps 20 --out results/phase6-train-recovery --budget-cny 11.20
+uv run --locked python -m scripts.train --config configs/phase6.yaml --recovery --min-spare-calls 1 --steps 20 --out results/phase6-train-margin --budget-cny 11.20
+```
+
+准备第 5 节的本地 tokenizer。用下面这条离线命令先检查三组是否都完成 20 次更新、原始轨迹能否逐 Token 重放、最终 sampler 是否独立，以及固定探针能否确认权重已改变且重载结果一致。只有全部检查通过后才开始正式测试。
+
+```bash
+uv run --locked python -m scripts.export_phase6 --training-only
+```
+
+每种策略在同样的 64 位新客户上各采一次，评测不启用分叉。保持提示、种子和判分规则不变。若某次运行失败，先核对已产生的账本和费用，避免重复提交。
+
+```bash
+uv run --locked python -m scripts.evaluate --config configs/phase6.yaml --split test --out results/phase6-test-base --budget-cny 2.10
+uv run --locked python -m scripts.evaluate --config configs/phase6.yaml --split test --from-run results/phase6-train-grpo --out results/phase6-test-grpo --budget-cny 2.10
+uv run --locked python -m scripts.evaluate --config configs/phase6.yaml --split test --from-run results/phase6-train-recovery --out results/phase6-test-recovery --budget-cny 2.10
+uv run --locked python -m scripts.evaluate --config configs/phase6.yaml --split test --from-run results/phase6-train-margin --out results/phase6-test-margin --budget-cny 2.10
+```
+
+最后离线核对七份记录并导出到新目录。评测权重必须与三个训练目录中的最终权重一一对应。导出的训练文件包含普通轨迹、所有后缀和优势，测试文件包含四种策略全部动作。摘要还保留优化器数值、重载探针差值和同批次选点复查统计。私有模型路径、原始采样概率和 Token 数组留在本地。若运行目录的上层目录不是 `results`，需在两条导出命令中传入 `--root`。
+
+```bash
+uv run --locked python -m scripts.export_phase6 --out results/phase6-report
+python -S -m scripts.phase6 --report results/phase6-report
+```
+
+## 9. 从公开记录重绘 README
 
 [绘图脚本](../scripts/figures.py)仅依赖 Python 标准库。第一条命令重建 [SVG 文件](../assets/figures/)，第二条只检查已提交的 SVG 是否与当前脚本输出一致。两条命令都不会覆盖 `reports/` 中的原始文件。
 
@@ -182,6 +219,8 @@ python -m scripts.figures --check
 | [训练组](../assets/figures/training-groups.svg) | 从 [training.jsonl](../reports/mvp/training.jsonl) 按采样批统计同分组与有效组，再与初版汇总交叉核对。列内按类型排列，位置不表示任务顺序。 |
 | [进阶成绩](../assets/figures/challenge-results.svg) | 逐条重放 [evaluation.jsonl](../reports/challenge/evaluation.jsonl) 中的正式轨迹，固定客户顺序，按八种条件排列。每个点对应一个策略的一条完整轨迹。 |
 | [高难度开发集](../assets/figures/phase5-development.svg) | 重放 [development.jsonl](../reports/phase5/development.jsonl) 中的 32 条开发轨迹。按同一任务上下对齐，区分整题成功、已核验目标数和误写旁单。 |
+| [高难度正式对照](../assets/figures/phase6-results.svg) | 重放 [evaluation.jsonl](../reports/phase6/evaluation.jsonl) 中同一批 64 位新客户的四组动作。每列对应一位客户，下半图展示三项预设比较的胜平负与 Holm 校正结果。 |
+| [换址错误后的分叉](../assets/figures/phase6-fork.svg) | 从 [training-recovery.jsonl](../reports/phase6/training-recovery.jsonl) 读取第 4 批 `train-p6-swap-0010`。四条后缀共享前 4 次动作，底部展示唯一成功后缀的 8 次尝试。 |
 
 ## 可选的本地量化演示
 

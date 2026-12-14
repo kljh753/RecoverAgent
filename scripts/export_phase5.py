@@ -30,6 +30,19 @@ def public_training(train):
     return rows
 
 
+def optimizer_evidence(train):
+    """Whitelist numeric records after private token and checkpoint verification."""
+    check, = read(train, "verification")
+    stats = read(train, "metrics")
+    keys = ("batch", "updates", "training_tokens", "probe_max_delta",
+            "recovery/eligible_prefixes", "ppo/loss_mean", "optim/grad_norm")
+    return dict(
+        batches=[{k: m[k] for k in keys if k in m} for m in stats],
+        probe_tokens=sum(len(p["logprobs"]) for p in read(train, "probes")),
+        initial_final_max_delta=check["initial_final_max_delta"],
+        reload_max_delta=check["reload_max_delta"])
+
+
 def export(config, base, train, after, out, tokenizer):
     cfg = yaml.safe_load(config.read_text("utf-8"))
     if cfg.get("suite") != "phase5" or read(train, "run")[0]["config"] != cfg:
@@ -48,14 +61,7 @@ def export(config, base, train, after, out, tokenizer):
     training = public_training(train)
     check, = read(train, "verification")
     stats = read(train, "metrics")
-    # Only numeric fields, never checkpoint locations, token arrays or private run metadata.
-    evidence = dict(
-        batches=[{k: m[k] for k in ("batch", "updates", "training_tokens", "probe_max_delta",
-                                    "recovery/eligible_prefixes", "ppo/loss_mean", "optim/grad_norm")
-                  if k in m} for m in stats],
-        probe_tokens=sum(len(p["logprobs"]) for p in read(train, "probes")),
-        initial_final_max_delta=check["initial_final_max_delta"],
-        reload_max_delta=check["reload_max_delta"])
+    evidence = optimizer_evidence(train)
     report = summarize(cfg, development, training, evidence)
     if (report["training"]["estimated_cny"] != check["estimated_cny"]
             or report["training"]["updates_with_recovery"] != check["updates_with_recovery"]

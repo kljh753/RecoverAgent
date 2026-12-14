@@ -19,6 +19,10 @@ swanlog/
 !reports/challenge/evaluation.jsonl
 !reports/phase5/development.jsonl
 !reports/phase5/training.jsonl
+!reports/phase6/evaluation.jsonl
+!reports/phase6/training-grpo.jsonl
+!reports/phase6/training-recovery.jsonl
+!reports/phase6/training-margin.jsonl
 .trio/
 *.pem
 *.key

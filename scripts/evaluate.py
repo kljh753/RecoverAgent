@@ -39,7 +39,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--budget-cny", type=float, required=True)
     parser.add_argument("--split", choices=("dev", "test"), default="test",
-                        help="Use dev for Phase 5. Challenge supports dev and test.")
+                        help="Use dev for Phase 5 and test for Phase 6. Challenge supports both.")
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--sampler-path")
     source.add_argument("--from-run", type=Path, help="Training directory with a verified sampler")

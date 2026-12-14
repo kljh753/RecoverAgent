@@ -8,6 +8,37 @@ from .recovery import recovery_slots
 from .tasks import training_tasks
 
 
+ARMS = {
+    "grpo": {"recovery_enabled": False, "min_spare_calls": 0},
+    "recovery": {"recovery_enabled": True, "min_spare_calls": 0},
+    "margin": {"recovery_enabled": True, "min_spare_calls": 1},
+}
+
+
+def arm_config(cfg, arm):
+    return cfg | {"training": cfg["training"] | ARMS[arm]}
+
+
+def formal_blocks(tasks, seed):
+    """Rotate through every reserved skill × fault pair once per 16 batches."""
+    if len(tasks) % 64:
+        raise ValueError("Formal training requires whole 64-customer blocks")
+    blocks = list(batched(tasks, 4))
+    # A block at offset b has chain (b - skill) mod 4. Stratify before shuffling.
+    rng = Random(seed)
+    buckets = [blocks[i::4] for i in range(4)]
+    for bucket in buckets:
+        rng.shuffle(bucket)
+    order = []
+    for i in range(len(blocks)):
+        skill = i % 4
+        chain = (skill + i // 4) % 4
+        block = buckets[(skill + chain) % 4].pop()
+        # Put the potential replacement last, even in the all-ordinary control.
+        order.append(block[skill + 1:] + block[:skill + 1])
+    return order
+
+
 def sampling_seed(cfg, batch, index, branch, recovery=False):
     """Disjoint ranges for ordinary task IDs and recovery slots, including later turns."""
     turns = max(10, cfg["rollout"]["max_tool_calls"])
@@ -32,8 +63,14 @@ def training_batches(cfg, extra_batches=0):
         raise ValueError("Insufficient training tasks")
     if cfg.get("suite") == "phase5" and len(tasks) % size:
         raise ValueError("Phase 5 training tasks must fill complete batches")
-    blocks = [b for b in batched(tasks, size) if len(b) == size]
-    Random(seed).shuffle(blocks)
+    formal = cfg.get("suite") == "phase6"
+    if formal:
+        if size != 4:
+            raise ValueError("Phase 6 expects four groups per batch")
+        blocks = formal_blocks(tasks, seed)
+    else:
+        blocks = [b for b in batched(tasks, size) if len(b) == size]
+        Random(seed).shuffle(blocks)
     offset = settings.get("batch_offset", 0)
     if not 0 <= offset < len(blocks):
         raise ValueError("Batch offset is outside the training split")
@@ -45,6 +82,6 @@ def training_batches(cfg, extra_batches=0):
     for batch in range(offset + 1, offset + attempts + 1):
         block = blocks[(batch - 1) % len(blocks)]
         # Rotate which fault type yields its slot, keeping the baseline block order.
-        shift = (batch - 1) % size if slots else 0
+        shift = (batch - 1) % size if slots and not formal else 0
         plan.append((batch, block[shift:] + block[:shift]))
     return plan
