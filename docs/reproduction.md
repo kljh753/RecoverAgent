@@ -239,7 +239,7 @@ uv run --locked python -m scripts.audit --compare-selectors results/phase6-train
 
 ## 10. 离线交互式回放
 
-浏览器直接打开 [assets/trajectory.html](../assets/trajectory.html)。GitHub 文件页展示源代码，使用 **Download raw file** 保存到本地即可。页面采用原生 `DecompressionStream`，请用新版 Chrome、Edge 或 Firefox。数据已随页面打包，断网可用。
+用浏览器直接打开 [assets/trajectory.html](../assets/trajectory.html)。在 GitHub 上看到源代码时，点击右上方 `Raw` 旁的下载箭头，保存 `trajectory.html` 后双击打开。页面采用原生 `DecompressionStream`，请用新版 Chrome、Edge 或 Firefox。数据已随页面打包，断网可用。
 
 - 搜索客户、订单、任务 ID，结合阶段、题型、分叉、语义风险和策略分歧筛选。每例聚合相同任务的评测策略或同一训练批、同一训练策略下的普通组与分支，初版只含已公开的父轨迹和后缀。
 - 点时间线节点或拖动进度条查看当步状态。点图例跳到下一处对应事件，点行末成绩看终态。`←` `→` 切换步骤，`↑` `↓` 切换路径，`Home` 和 `End` 跳到首尾。移动端可横向滑动时间线。

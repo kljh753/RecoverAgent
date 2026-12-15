@@ -2,11 +2,11 @@
 
 **工具调用出错后，模型能否根据反馈修正下一步？** RecoverAgent 用可重放的订单环境，比较 Qwen3.5-4B 基座、标准 GRPO 和加入失败轨迹重采样的 GRPO。模型自己决定如何查询、修改和核验订单。环境记录每一步的动作与结果。
 
-[交互式回放](assets/trajectory.html) · [语义选点](docs/phase7.md) · [正式对照](docs/phase6.md) · [高难度开发集](docs/phase5.md) · [进阶评测](docs/challenge.md) · [初版对照](docs/phase4.md) · [运行与复现](docs/reproduction.md) · [架构与算法](docs/design.md) · [公开数据](reports/) · [参考与许可](THIRD_PARTY.md)
+[轨迹回放](assets/trajectory.html) · [语义选点](docs/phase7.md) · [正式对照](docs/phase6.md) · [开发集](docs/phase5.md) · [进阶评测](docs/challenge.md) · [初版对照](docs/phase4.md) · [复现指南](docs/reproduction.md) · [算法设计](docs/design.md) · [公开数据](reports/) · [参考与许可](THIRD_PARTY.md)
 
 ## 交互式轨迹回放
 
-**[回放页](assets/trajectory.html)收录了 478 个案例、1,892 条公开轨迹和 56 个分叉点。** 在 GitHub 上打开文件页，点 **Download raw file**，双击下载的 HTML 即可离线使用。数据已嵌入页面，无需 Python、API Key 或服务器。
+**478 个案例、1,892 条公开轨迹和 56 个分叉点。** 打开 [trajectory.html](assets/trajectory.html)，点击 GitHub 文件页右上方 `Raw` 旁的下载箭头，再双击下载的文件。所有数据均已内嵌，无需联网、安装 Python 或配置 API Key。
 
 点击节点查看当步工具参数、原始 JSON、订单版本及核验状态。用 `←` `→` 逐步回放，`↑` `↓` 切换路径。点击图例跳到下一次报错、语义风险或地址匹配。订单表展示模拟器状态，模型实际看到的返回值以 JSON 为准。
 
