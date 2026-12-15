@@ -1,0 +1,29 @@
+# Four updates per policy. Only the selection rule differs.
+suite: phase7
+model: Qwen/Qwen3.5-4B
+seed: 72027
+protocol_digest: 0d550a12a4067532cbd7989b0d0ac4b8814fe7f69a4317b321f8d464f0319dd7
+tasks:
+  train: 24
+  dev: 32
+rollout:
+  max_tool_calls: 16
+  max_assistant_tokens: 256
+  max_sequence_tokens: 8192
+  temperature: 0.8
+  enable_thinking: false
+
+training:
+  lora_rank: 16
+  learning_rate: 1.0e-5
+  group_size: 4
+  groups_per_batch: 4
+  recovery_enabled: true
+  recovery_group_size: 4
+  recovery_sampling_ratio: 0.25
+  recovery_selection: failed_first
+  min_spare_calls: 0
+  prefer_no_pending_fault: false
+  ppo_clip: 0.2
+  steps: 4
+  max_empty_batches: 2

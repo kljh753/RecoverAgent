@@ -22,7 +22,7 @@ def main():
                          help="Reserve part of each batch for current-policy recovery groups")
     variant.add_argument("--standard", action="store_false", dest="recovery", default=None,
                          help="Disable recovery, keeping the same tasks and scoring")
-    parser.add_argument("--recovery-selection", choices=("failed_only", "failed_first"),
+    parser.add_argument("--recovery-selection", choices=("failed_only", "failed_first", "semantic_first"),
                         help="Override how reserved slots are filled")
     parser.add_argument("--min-spare-calls", type=int,
                         help="Require calls beyond the optimistic lower bound at a recovery point")

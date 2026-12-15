@@ -15,7 +15,7 @@ def test_readme_figures_are_current_and_self_contained():
     readme = (ROOT / "README.md").read_text("utf-8")
     images = re.findall(r"!\[[^\]]+\]\((assets/figures/[^)]+\.svg)\)", readme)
     assert {"recovery-training.svg", "training-groups.svg", "challenge-results.svg",
-            "phase5-development.svg", "phase6-results.svg"} <= {
+            "phase5-development.svg", "phase6-results.svg", "phase7-results.svg"} <= {
         Path(name).name for name in images}
     assert "../assets/figures/phase6-fork.svg" in (ROOT / "docs/phase6.md").read_text("utf-8")
     images.append("assets/figures/phase6-fork.svg")

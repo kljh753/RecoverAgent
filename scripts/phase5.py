@@ -10,7 +10,8 @@ from statistics import fmean
 
 from recoveragent.environment import OrderEnv
 from recoveragent.hard_tasks import KINDS, protocol_digest
-from recoveragent.recovery import recovery_slots
+from recoveragent.protocol import parse_call
+from recoveragent.recovery import SEMANTIC_ERRORS, Origin, first_semantic_error, recovery_slots
 from recoveragent.schedule import sampling_seed, training_batches
 from recoveragent.tasks import evaluation_tasks
 from scripts.replay import counts, paired, replay_episode
@@ -69,16 +70,43 @@ def development_results(cfg, rows, show):
     return totals, paired(policies["trained"], policies["base"])
 
 
+def semantic_event(row, task, cfg):
+    """Find the first pre-action split using the same parsed calls as public replay."""
+    limits = cfg["rollout"]
+
+    def calls():
+        for text in row["actions"]:
+            try:
+                yield parse_call(text.rsplit("</think>", 1)[-1] if limits["enable_thinking"] else text)
+            except ValueError:
+                yield None
+
+    return first_semantic_error(task, calls(), limits["max_tool_calls"],
+                                min_spare_calls=cfg["training"]["min_spare_calls"])
+
+
 def restore_parent(parent, task, origin, cfg):
     turn = origin["error_turn"]
     limits = cfg["rollout"]
-    if (not 0 < turn < len(parent["actions"]) or origin["prefix_length"] <= 0
-            or parent["errors"][turn - 1] != origin["error"]
-            or origin["error"] in (None, "invalid_format")
-            or (parent["success"] and cfg["training"]["recovery_selection"] == "failed_only")):
+    settings = cfg["training"]
+    if (not 0 < turn <= len(parent["actions"]) or origin["prefix_length"] <= 0
+            or (parent["success"] and settings["recovery_selection"] == "failed_only")):
         raise ValueError("Invalid recovery parent or error")
-    state = replay_episode(parent, task, limits, fork_at=turn)
-    remaining = limits["max_tool_calls"] - turn
+    if origin["error"] in SEMANTIC_ERRORS:
+        if (cfg["suite"] != "phase7" or settings["recovery_selection"] != "semantic_first"
+                or parent["success"]):
+            raise ValueError("Ineligible semantic parent")
+
+        event = semantic_event(parent, task, cfg)
+        if not event or event[:2] != (turn, origin["error"]):
+            raise ValueError("Semantic decision mismatch")
+        state = event[2]
+    else:
+        if (turn == len(parent["actions"]) or parent["errors"][turn - 1] != origin["error"]
+                or origin["error"] in (None, "invalid_format")):
+            raise ValueError("Invalid recovery parent or error")
+        state = replay_episode(parent, task, limits, fork_at=turn)
+    remaining = limits["max_tool_calls"] - Origin(**origin).consumed_calls
     minimum = OrderEnv.restore(state).min_remaining_calls()
     if not 0 < minimum <= remaining - cfg["training"].get("min_spare_calls", 0):
         raise ValueError("Ineligible recovery point")

@@ -7,7 +7,7 @@ from typing import Callable
 
 from .environment import OrderEnv, Snapshot
 from .protocol import STRICT_SYSTEM, SYSTEM, Call, error, parse_call
-from .recovery import Origin, RecoveryPoint
+from .recovery import SEMANTIC_ERRORS, Origin, RecoveryPoint
 from .reward import Progress, progress, reward
 from .tasks import Task
 
@@ -122,14 +122,15 @@ def rollout(task: Task, tokenizer, sample: Callable[[list[int], int], Generation
                                                enable_thinking=enable_thinking)
         trace.append_context(_encode(tokenizer, prompt))
     else:
-        if (point.snapshot.task != task or len(point.prefix) != point.origin.prefix_length
-                or not 0 < point.origin.error_turn < max_tool_calls):
+        if (point.snapshot.task != task or not point.prefix or len(point.prefix) != point.origin.prefix_length
+                or point.origin.error_turn < 1 or point.origin.consumed_calls >= max_tool_calls
+                or (point.origin.error in SEMANTIC_ERRORS and not (task.strict and task.task_id.startswith("train-")))):
             raise ValueError("Invalid recovery point for this task or step budget")
         # Every sibling restores its own environment. Even prior assistant tokens are context.
         env = OrderEnv.restore(point.snapshot)
         trace.origin = point.origin
         trace.append_context(list(point.prefix))
-        max_tool_calls -= point.origin.error_turn
+        max_tool_calls -= point.origin.consumed_calls
     if not trace.tokens or len(trace.tokens) >= max_sequence_tokens:
         raise ValueError("Initial prompt does not fit the context budget")
 

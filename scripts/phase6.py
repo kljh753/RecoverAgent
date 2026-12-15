@@ -18,7 +18,8 @@ from scripts.replay import counts, paired, replay_episode
 
 POLICIES = ("base", *ARMS)
 CONTRASTS = (("margin", "recovery"), ("recovery", "grpo"), ("margin", "grpo"))
-TRAIN_CAP, TEST_CAP = 11.20, 2.10
+SUITE, SPLIT, EVAL_FILE, REVIEW_KEY = "phase6", "test", "evaluation", "margin_replay"
+TRAIN_CAP, EVAL_CAP = 11.20, 2.10
 
 
 def check_protocol(cfg):
@@ -43,9 +44,9 @@ def paired_comparisons(groups):
     return results
 
 
-def test_results(cfg, rows, show=None):
-    tasks = evaluation_tasks(cfg | {"evaluation_split": "test"})
-    groups = {p: {} for p in POLICIES}
+def score_policies(cfg, rows, split, policies, cap, show=None):
+    tasks = evaluation_tasks(cfg | {"evaluation_split": split})
+    groups = {p: {} for p in policies}
     for row in rows:
         policy, key = row["policy"], row["task_id"]
         if (policy not in groups or key in groups[policy] or "origin" in row
@@ -55,19 +56,19 @@ def test_results(cfg, rows, show=None):
     results = {}
     for policy, group in groups.items():
         if group.keys() != {t.task_id for t in tasks}:
-            raise ValueError(f"Incomplete test set for {policy}")
+            raise ValueError(f"Incomplete {split} set for {policy}")
         categories = defaultdict(list)
         for index, task in enumerate(tasks):
             row = group[task.task_id]
             if row["sampling_seed"] != sampling_seed(cfg, 0, index, 0):
-                raise ValueError("Unexpected test sampling seed")
+                raise ValueError(f"Unexpected {split} sampling seed")
             replay_episode(row, task, cfg["rollout"], show=task.task_id == show)
             for category in (task.kind, task.template, "-".join(task.fault_plan)):
                 categories[category].append(row)
         episodes = group.values()
         stats = episode_stats(episodes) | usage(episodes)
-        if stats["estimated_cny"] > TEST_CAP:
-            raise ValueError("Test spend above limit")
+        if stats["estimated_cny"] > cap:
+            raise ValueError("Evaluation spend above limit")
         stats.update(
             by_condition={k: counts(v) for k, v in categories.items()},
             missing_verification=sum(p["protected_ok"] and p["correct"] == p["requested"] > p["verified"]
@@ -76,6 +77,11 @@ def test_results(cfg, rows, show=None):
             terminations=dict(Counter(r["termination"] for r in episodes)),
         )
         results[policy] = stats
+    return results, groups
+
+
+def test_results(cfg, rows, show=None):
+    results, groups = score_policies(cfg, rows, SPLIT, POLICIES, EVAL_CAP, show)
     return results, paired_comparisons(groups)
 
 
@@ -110,11 +116,11 @@ def first_error_margins(cfg, rows):
     return margins
 
 
-def copy_diagnostics(cfg, rows):
+def copy_diagnostics(cfg, rows, *, split="test", policies=POLICIES):
     """Post hoc counts for cross-order copies, separate from the prespecified endpoints."""
-    cases = {t.task_id: t for t in evaluation_tasks(cfg | {"evaluation_split": "test"})
+    cases = {t.task_id: t for t in evaluation_tasks(cfg | {"evaluation_split": split})
              if t.kind == "copy"}
-    totals = {policy: Counter() for policy in POLICIES}
+    totals = {policy: Counter() for policy in policies}
     for row in rows:
         task = cases.get(row["task_id"])
         if task is None:
@@ -182,7 +188,7 @@ def training_alignment(cfg, training):
         if len(common[arm]) != steps * width:
             raise ValueError("Incomplete shared ordinary draws")
     pairs = {}
-    for a, b in combinations(ARMS, 2):
+    for a, b in combinations(training, 2):
         equal = []
         for left, right in zip(common[a], common[b], strict=True):
             if any(left[k] != right[k] for k in ("task_id", "batch", "branch", "sampling_seed")):

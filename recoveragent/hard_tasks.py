@@ -85,29 +85,35 @@ class HardTask(Task):
         raise ValueError("Unknown instruction template")
 
 
-def hard_tasks(split: str, count: int, seed: int, *, formal=False) -> list[HardTask]:
-    """Each four-task block covers all skills and fault chains. Each 16 covers their product."""
-    phase = 6 if formal else 5
+def hard_tasks(split: str, count: int, seed: int, *, formal=False, pilot=False) -> list[HardTask]:
+    """The semantic pilot reserves half of its development cases for cross-order copies."""
+    if pilot and (formal or count > 500):
+        raise ValueError("Phase 7 is a separate train/dev pilot with at most 500 customers per split")
+    phase = 7 if pilot else 6 if formal else 5
     if split not in ("train", "test" if formal else "dev") or not 1 <= count <= 1000:
         raise ValueError(f"Invalid split or customer count for Phase {phase}")
-    if formal:
+    if formal or pilot:
         # Customer labels do not encode the skill or fault pair.
-        serials = Random(f"phase6/{seed}/{split}/ids").sample(range(1000), count)
+        serials = Random(f"phase{phase}/{seed}/{split}/ids").sample(range(500 if pilot else 1000), count)
     tasks = []
     for i in range(count):
         rng = Random(f"phase{phase}/{seed}/{split}/{i}")
         serial = (8000 if split == "train" else 9000) + i
         if formal:
             serial = (3000 if split == "train" else 5000) + serials[i]
-        customer = f"C{(70000 if formal else 50000) + serial}"
+        if pilot:
+            serial = (7000 if split == "train" else 7500) + serials[i]
+        customer = f"C{(70000 if formal or pilot else 50000) + serial}"
         items = rng.sample(["lamp", "keyboard", "chair", "camera", "watch", "mug"], 6)
         numbers = rng.sample(range(1, 999), 6)
         orders = tuple(Order(f"O{serial}{j}{rng.randrange(100, 1000)}", customer, item,
                              f"{numbers[j]} Oak Road", rng.randint(1, 9))
                        for j, item in enumerate(items))
         first, second, third = rng.sample(orders, 3)
-        kind = KINDS[i % 4]
-        fault, follow = CHAINS[(i // 4 - i % 4) % 4]
+        block, slot = divmod(i, 4)
+        kind = ("copy", "swap", "triple", "copy")[slot] if pilot else KINDS[slot]
+        chain = (block - slot) % 4
+        fault, follow = CHAINS[chain]
         streets = rng.sample(["Pine", "Maple", "Cedar"], 3)
         a, b, c = (f"{rng.randint(1, 999)} {street} Street" for street in streets)
         if kind == "copy":
@@ -130,6 +136,12 @@ def hard_tasks(split: str, count: int, seed: int, *, formal=False) -> list[HardT
             reverse = bool((i // 32 + i // 4 + i) % 2)
             if extra:
                 extra = ("temporary", "conflict")[(i // 32 + i // 16 + i) % 2]
+        if pilot:
+            styles = ("dispatch", "agent") if split == "train" else ("manifest", "email")
+            template = styles[(block // 4 + chain) % 2]
+            reverse = bool((block // 4 + chain // 2 + (slot == 3)) % 2)
+            if extra:
+                extra = ("temporary", "conflict")[(block // 4 + slot + (chain in (1, 2))) % 2]
         tasks.append(HardTask(f"{split}-p{phase}-{kind}-{i:04}", orders, first.order_id, a, fault,
                               env_seed, kind, tuple(additional), follow, extra,
                               third.order_id if kind == "copy" else None, template, reverse))
@@ -139,17 +151,17 @@ def hard_tasks(split: str, count: int, seed: int, *, formal=False) -> list[HardT
 def protocol_digest(cfg: dict) -> str:
     """Freeze both splits, prompts and settings independently of which split is running."""
     formal = cfg.get("suite") == "phase6"
+    pilot = cfg.get("suite") == "phase7"
     settings = {k: v for k, v in cfg.items() if k not in ("evaluation_split", "protocol_digest")}
-    if formal:
-        # Only the arm-specific switches may differ between the three training runs.
-        from .schedule import ARMS, training_batches
+    if formal or pilot:
+        from .schedule import ARMS, PILOT_ARMS, training_batches
 
-        settings["training"] = {k: v for k, v in cfg["training"].items()
-                                if k not in ("recovery_enabled", "min_spare_calls")}
-        settings["arms"] = ARMS
+        settings["arms"] = PILOT_ARMS if pilot else ARMS
+        overrides = set().union(*settings["arms"].values())
+        settings["training"] = {k: v for k, v in cfg["training"].items() if k not in overrides}
         settings["batches"] = [[t.task_id for t in block] for _, block in training_batches(cfg)]
     worlds = [dict(task=asdict(t), instruction=t.instruction)
               for split in ("train", "test" if formal else "dev")
-              for t in hard_tasks(split, cfg["tasks"][split], cfg["seed"], formal=formal)]
+              for t in hard_tasks(split, cfg["tasks"][split], cfg["seed"], formal=formal, pilot=pilot)]
     data = dict(config=settings, system=STRICT_SYSTEM, worlds=worlds)
     return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

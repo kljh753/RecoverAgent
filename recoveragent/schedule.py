@@ -13,10 +13,15 @@ ARMS = {
     "recovery": {"recovery_enabled": True, "min_spare_calls": 0},
     "margin": {"recovery_enabled": True, "min_spare_calls": 1},
 }
+PILOT_ARMS = {
+    "recovery": {"recovery_selection": "failed_first"},
+    "semantic": {"recovery_selection": "semantic_first"},
+}
 
 
 def arm_config(cfg, arm):
-    return cfg | {"training": cfg["training"] | ARMS[arm]}
+    arms = PILOT_ARMS if cfg.get("suite") == "phase7" else ARMS
+    return cfg | {"training": cfg["training"] | arms[arm]}
 
 
 def formal_blocks(tasks, seed):
@@ -64,13 +69,15 @@ def training_batches(cfg, extra_batches=0):
     if cfg.get("suite") == "phase5" and len(tasks) % size:
         raise ValueError("Phase 5 training tasks must fill complete batches")
     formal = cfg.get("suite") == "phase6"
+    pilot = cfg.get("suite") == "phase7"
     if formal:
         if size != 4:
             raise ValueError("Phase 6 expects four groups per batch")
         blocks = formal_blocks(tasks, seed)
     else:
         blocks = [b for b in batched(tasks, size) if len(b) == size]
-        Random(seed).shuffle(blocks)
+        if not pilot:
+            Random(seed).shuffle(blocks)
     offset = settings.get("batch_offset", 0)
     if not 0 <= offset < len(blocks):
         raise ValueError("Batch offset is outside the training split")
@@ -82,6 +89,6 @@ def training_batches(cfg, extra_batches=0):
     for batch in range(offset + 1, offset + attempts + 1):
         block = blocks[(batch - 1) % len(blocks)]
         # Rotate which fault type yields its slot, keeping the baseline block order.
-        shift = (batch - 1) % size if slots and not formal else 0
+        shift = (batch - 1) % size if slots and not (formal or pilot) else 0
         plan.append((batch, block[shift:] + block[:shift]))
     return plan

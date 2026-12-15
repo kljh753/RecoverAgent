@@ -12,7 +12,7 @@ import yaml
 from .recovery import RecoveryPoint
 from .rollout import rollout
 from .sampling import pytrio_sampler
-from .schedule import ARMS, sampling_seed
+from .schedule import ARMS, PILOT_ARMS, sampling_seed
 
 
 def append(path: Path, data: dict):
@@ -52,16 +52,16 @@ class Budget:
 def start_run(config_path, out, limit, name, *, recovery=None, batch_offset=0, steps=None,
               evaluation_split=None, recovery_selection=None, min_spare_calls=None):
     cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    if cfg.get("suite", "mvp") not in {"mvp", "challenge", "phase5", "phase6"}:
+    if cfg.get("suite", "mvp") not in {"mvp", "challenge", "phase5", "phase6", "phase7"}:
         raise ValueError("Unknown task suite")
     if cfg.get("suite") == "phase6":
         if evaluation_split not in (None, "test"):
             raise ValueError("Phase 6 has only a held-out test split")
         if evaluation_split:
             cfg["evaluation_split"] = evaluation_split
-    elif cfg.get("suite") == "phase5":
+    elif cfg.get("suite") in ("phase5", "phase7"):
         if evaluation_split not in (None, "dev"):
-            raise ValueError("Use --split dev for Phase 5. No final test data is loaded.")
+            raise ValueError("Use --split dev for this pilot. No final test data is loaded.")
         if evaluation_split:
             cfg["evaluation_split"] = evaluation_split
     elif cfg.get("suite") == "challenge":
@@ -82,21 +82,25 @@ def start_run(config_path, out, limit, name, *, recovery=None, batch_offset=0, s
         if min_spare_calls < 0:
             raise ValueError("min_spare_calls cannot be negative")
         cfg["training"]["min_spare_calls"] = min_spare_calls
-    if cfg.get("training", {}).get("recovery_selection", "failed_only") not in {"failed_only", "failed_first"}:
+    modes = {"failed_only", "failed_first"}
+    if cfg.get("suite") == "phase7":
+        modes.add("semantic_first")
+    if cfg.get("training", {}).get("recovery_selection", "failed_only") not in modes:
         raise ValueError("Unknown recovery selection strategy")
     if batch_offset:
         cfg["training"]["batch_offset"] = batch_offset
     if cfg["model"] != "Qwen/Qwen3.5-4B":
         raise ValueError("Check model pricing before using this budget meter")
     meta = dict(config=cfg, budget_cny=limit, experiment=name)
-    if cfg.get("suite") in ("phase5", "phase6"):
+    if cfg.get("suite") in ("phase5", "phase6", "phase7"):
         from .hard_tasks import protocol_digest
 
         meta["protocol_digest"] = protocol_digest(cfg)
-        if cfg["suite"] == "phase6":
+        if cfg["suite"] in ("phase6", "phase7"):
+            arms = PILOT_ARMS if cfg["suite"] == "phase7" else ARMS
             if (meta["protocol_digest"] != cfg.get("protocol_digest")
-                    or not any(arm.items() <= cfg["training"].items() for arm in ARMS.values())):
-                raise ValueError("Settings differ from the frozen Phase 6 protocol")
+                    or not any(arm.items() <= cfg["training"].items() for arm in arms.values())):
+                raise ValueError("Settings differ from the frozen experiment protocol")
     out.mkdir(parents=True, exist_ok=False)
     return cfg, open_log(out, meta)
 

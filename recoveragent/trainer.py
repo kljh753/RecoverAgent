@@ -9,7 +9,7 @@ import pytrio as trio
 
 from .advantages import group_advantages
 from .experiment import Budget, append, collect, log_metrics, summarize
-from .recovery import recovery_slots, select_points
+from .recovery import SEMANTIC_ERRORS, recovery_slots, select_points
 from .rollout import Trajectory
 from .schedule import training_batches
 
@@ -84,6 +84,8 @@ def recovery_metrics(normal, recovered, settings, candidates):
         parents = {(t.task.task_id, branch): t for group in batched(normal, settings["group_size"])
                    for branch, t in enumerate(group)}
         metrics["recovery/mixed_outcome_groups"] = 0
+        if settings["recovery_selection"] == "semantic_first":
+            metrics.update({"semantic/groups": 0, "semantic/successes": 0, "semantic/loss_tokens": 0})
         for source in ("failure", "success"):
             metrics[f"recovery/from_{source}_groups"] = 0
             metrics[f"recovery/from_{source}_loss_tokens"] = 0
@@ -92,8 +94,13 @@ def recovery_metrics(normal, recovered, settings, candidates):
             parent = parents[first.task.task_id, first.origin.source_branch]
             source = "success" if parent.success else "failure"
             metrics[f"recovery/from_{source}_groups"] += 1
-            metrics[f"recovery/from_{source}_loss_tokens"] += sum(
+            tokens = sum(
                 sum(t.mask) for t, adv in zip(group, group_advantages(group), strict=True) if adv)
+            metrics[f"recovery/from_{source}_loss_tokens"] += tokens
+            if first.origin.error in SEMANTIC_ERRORS:
+                metrics["semantic/groups"] += 1
+                metrics["semantic/successes"] += sum(t.success for t in group)
+                metrics["semantic/loss_tokens"] += tokens
             metrics["recovery/mixed_outcome_groups"] += int(0 < sum(t.success for t in group) < len(group))
     return metrics
 

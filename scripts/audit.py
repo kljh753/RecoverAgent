@@ -12,7 +12,7 @@ import numpy as np
 
 from recoveragent.advantages import group_advantages
 from recoveragent.experiment import sampling_seed, summarize
-from recoveragent.recovery import recovery_slots, select_points
+from recoveragent.recovery import SEMANTIC_ERRORS, recovery_slots, select_points
 from recoveragent.rollout import Generation, rollout
 from recoveragent.schedule import arm_config
 from recoveragent.tasks import evaluation_tasks, training_tasks
@@ -148,21 +148,38 @@ def compare_margins(traces, cfg, batch):
                    lost_slot=int(bool(regular) and not guarded))
 
 
+def compare_semantic(traces, cfg, batch):
+    """Compare actual pre-update prompts, not just the labels or source branches."""
+    settings = cfg["training"] | {"recovery_enabled": True, "min_spare_calls": 0}
+    width = (settings["groups_per_batch"] - recovery_slots(settings)) * settings["group_size"]
+
+    def select(mode):
+        trial = cfg | {"training": settings | {"recovery_selection": mode}}
+        return select_points(traces[:width], trial, batch)
+
+    old, old_n = select("failed_first")
+    new, new_n = select("semantic_first")
+    changed = [p.prefix for p in old] != [p.prefix for p in new]
+    return Counter(batches=1, tool_candidates=old_n, semantic_policy_candidates=new_n,
+                   semantic_picks=sum(p.origin.error in SEMANTIC_ERRORS for p in new),
+                   changed_prompts=int(changed), gained_slots=len(new) - len(old))
+
+
 def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
     def read(name):
         return [json.loads(s) for s in (root / f"{name}.jsonl").read_text("utf-8").splitlines()]
 
     run, = read("run")
     cfg = run["config"]
-    if cfg.get("suite") in ("phase5", "phase6"):
+    if cfg.get("suite") in ("phase5", "phase6", "phase7"):
         from recoveragent.hard_tasks import protocol_digest
 
         if (run.get("protocol_digest") != protocol_digest(cfg)
-                or (cfg["suite"] == "phase6" and run["protocol_digest"] != cfg["protocol_digest"])):
+                or (cfg["suite"] in ("phase6", "phase7") and run["protocol_digest"] != cfg["protocol_digest"])):
             raise ValueError("Task or prompt protocol mismatch")
     metrics = read("metrics")
     training = "updates" in metrics[0]
-    selection, margins = Counter(), Counter()
+    selection, margins, semantic = Counter(), Counter(), Counter()
     if compare_selectors and not training:
         raise ValueError("Selector comparison is for training logs only")
     dataset = training_tasks(cfg) if training else evaluation_tasks(cfg)
@@ -199,7 +216,10 @@ def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
             if compare_selectors:
                 if cfg.get("suite") == "phase6":
                     margins.update(compare_margins(traces, cfg, index))
-                if cfg.get("suite") != "phase6" or recovery_slots(cfg["training"]):
+                if cfg.get("suite") in ("phase6", "phase7"):
+                    semantic.update(compare_semantic(traces, cfg, index))
+                if cfg.get("suite") not in ("phase6", "phase7") or (
+                        cfg.get("suite") == "phase6" and recovery_slots(cfg["training"])):
                     selection.update(compare_selection(traces, cfg, index))
             records, tokens = audit_groups(traces, recovered, cfg["training"], index, logged)
             if updates >= cfg["training"]["steps"]:
@@ -266,7 +286,11 @@ def audit(root: Path, tokenizer, *, allow_short=False, compare_selectors=False):
         print("Counterfactual selection only, no new rollouts or gradients:", dict(selection))
     if margins:
         print("Zero vs one spare call on the same ordinary groups:", dict(margins))
-        return dict(margins)
+    if semantic:
+        print("Tool vs semantic selection on the same ordinary prompts:", dict(semantic))
+    if margins or semantic:
+        # Keep Phase 6's frozen margin evidence separate from the later offline comparison.
+        return dict(margins or semantic)
 
 
 if __name__ == "__main__":

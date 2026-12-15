@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="678" viewBox="0 0 1280 678" role="img" aria-labelledby="title desc">
+<title id="title">Recovery timing and paired development outcomes</title>
+<desc id="desc">The top rows show the split before a risky action or after a tool error. Each group contains four resampled continuations. The bottom rows compare strict successes on the same 32 development customers, with one training seed.</desc>
+<g font-family="Arial, Helvetica, sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<rect x="1" y="1" width="1278" height="676" rx="18" fill="#FFFFFF" stroke="#D7E1EB" stroke-width="2"/>
+<circle cx="53" cy="47" r="15" fill="#7052B3" stroke="none" stroke-width="2"/>
+<text x="53" y="54" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">A</text>
+<text x="81" y="55" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Training   /   Where each group branches</text>
+<circle cx="943" cy="47" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<text x="961" y="54" fill="#162C46" font-size="20" font-weight="400" text-anchor="start">Complete</text>
+<path d="M1090 43 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<text x="1112" y="54" fill="#162C46" font-size="20" font-weight="400" text-anchor="start">Incomplete</text>
+<text x="40" y="94" fill="#50657C" font-size="21" font-weight="400" text-anchor="start">Before a risky action or after a tool error. Each mark shows one of four continuations.</text>
+<text x="40" y="140" fill="#50657C" font-size="20" font-weight="700" text-anchor="start">Selection rule</text>
+<text x="1185" y="140" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">Success</text>
+<path d="M40 156 H1240 M40 313 H1240" fill="none" stroke="#D7E1EB" stroke-width="2"/>
+<text x="40" y="203" fill="#3167A3" font-size="21" font-weight="700" text-anchor="start">Tool feedback</text>
+<text x="1185" y="203" fill="#3167A3" font-size="23" font-weight="700" text-anchor="middle">3/16</text>
+<text x="325" y="140" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Batch 1</text>
+<path d="M212 120 V305" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<rect x="225" y="163" width="200" height="66" rx="10" fill="#F2F7FD" stroke="none" stroke-width="1.6"/>
+<text x="325" y="190" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">After call 6</text>
+<path d="M279 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M307 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M335 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M363 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<text x="550" y="140" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Batch 2</text>
+<path d="M437 120 V305" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<rect x="450" y="163" width="200" height="66" rx="10" fill="#F2F7FD" stroke="none" stroke-width="1.6"/>
+<text x="550" y="190" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">After call 4</text>
+<path d="M504 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M532 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M560 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M588 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<text x="775" y="140" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Batch 3</text>
+<path d="M662 120 V305" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<rect x="675" y="163" width="200" height="66" rx="10" fill="#F2F7FD" stroke="none" stroke-width="1.6"/>
+<text x="775" y="190" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">After call 5</text>
+<circle cx="733" cy="211" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="761" cy="211" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M785 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<circle cx="817" cy="211" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<text x="1000" y="140" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Batch 4</text>
+<path d="M887 120 V305" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<rect x="900" y="163" width="200" height="66" rx="10" fill="#F2F7FD" stroke="none" stroke-width="1.6"/>
+<text x="1000" y="190" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">After call 3</text>
+<path d="M954 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M982 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1010 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1038 207 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<text x="40" y="280" fill="#7052B3" font-size="21" font-weight="700" text-anchor="start">Semantic first</text>
+<text x="1185" y="280" fill="#7052B3" font-size="23" font-weight="700" text-anchor="middle">0/16</text>
+<rect x="225" y="240" width="200" height="66" rx="10" fill="#F8F6FE" stroke="none" stroke-width="1.6"/>
+<text x="325" y="267" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">Before call 8</text>
+<path d="M279 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M307 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M335 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M363 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<rect x="450" y="240" width="200" height="66" rx="10" fill="#F8F6FE" stroke="none" stroke-width="1.6"/>
+<text x="550" y="267" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">Before call 10</text>
+<path d="M504 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M532 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M560 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M588 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<rect x="675" y="240" width="200" height="66" rx="10" fill="#F8F6FE" stroke="none" stroke-width="1.6"/>
+<text x="775" y="267" fill="#7052B3" font-size="20" font-weight="700" text-anchor="middle">Before call 5</text>
+<path d="M729 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M757 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M785 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M813 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<rect x="900" y="240" width="200" height="66" rx="10" fill="#F2F7FD" stroke="none" stroke-width="1.6"/>
+<text x="1000" y="267" fill="#3167A3" font-size="20" font-weight="700" text-anchor="middle">After call 6</text>
+<path d="M954 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M982 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1010 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1038 284 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1112 120 V305" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<circle cx="53" cy="363" r="15" fill="#3167A3" stroke="none" stroke-width="2"/>
+<text x="53" y="370" fill="#FFFFFF" font-size="19" font-weight="700" text-anchor="middle">B</text>
+<text x="81" y="371" fill="#162C46" font-size="25" font-weight="700" text-anchor="start">Development   /   Strict task success</text>
+<text x="1240" y="370" fill="#50657C" font-size="21" font-weight="400" text-anchor="end">32 customers   ·   4 updates per LoRA   ·   1 seed</text>
+<text x="40" y="420" fill="#50657C" font-size="20" font-weight="700" text-anchor="start">Policy</text>
+<text x="1185" y="420" fill="#50657C" font-size="20" font-weight="700" text-anchor="middle">Total</text>
+<path d="M40 436 H1240 M40 592 H1240" fill="none" stroke="#D7E1EB" stroke-width="2"/>
+<path d="M212 401 V583" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="418.0" y="420" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Copy address</text>
+<path d="M229 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M229 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M229 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M250 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M250 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M250 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M271 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M271 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M271 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M292 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M292 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M292 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M313 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M313 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M313 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M334 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M334 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M334 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<circle cx="359" cy="464" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="359" cy="512" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="359" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M376 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M376 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M376 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M397 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M397 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M397 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M418 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M418 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M418 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M439 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M439 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M439 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M460 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M460 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M460 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M481 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M481 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M481 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<rect x="496" y="491" width="20" height="90" rx="9" fill="#EAE3FA" stroke="#7052B3" stroke-width="1.4"/>
+<path d="M502 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M502 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<circle cx="506" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M523 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M523 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M523 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M544 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M544 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M544 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<text x="611" y="471" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">1/16</text>
+<text x="611" y="519" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">1/16</text>
+<text x="611" y="567" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">2/16</text>
+<path d="M624 401 V583" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="746.0" y="420" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Swap addresses</text>
+<circle cx="645" cy="464" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="645" cy="512" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="645" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="666" cy="464" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="666" cy="512" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="666" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M683 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M683 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M683 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M704 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M704 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M704 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M725 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M725 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M725 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M746 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M746 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M746 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M767 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M767 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M767 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M788 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<circle cx="792" cy="512" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="792" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<text x="855" y="471" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">2/8</text>
+<text x="855" y="519" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">3/8</text>
+<text x="855" y="567" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">3/8</text>
+<path d="M868 401 V583" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="990.0" y="420" fill="#162C46" font-size="20" font-weight="700" text-anchor="middle">Three edits</text>
+<circle cx="889" cy="464" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="889" cy="512" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="889" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M906 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M906 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M906 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M927 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M927 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M927 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M948 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M948 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M948 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M969 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M969 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M969 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M990 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<circle cx="994" cy="512" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<circle cx="994" cy="560" r="6.3" fill="#087966" stroke="none" stroke-width="2"/>
+<path d="M1011 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1011 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1011 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1032 460 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1032 508 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<path d="M1032 556 l8 8 m0 -8 l-8 8" fill="none" stroke="#B34B1D" stroke-width="2.6"/>
+<text x="1099" y="471" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">1/8</text>
+<text x="1099" y="519" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">2/8</text>
+<text x="1099" y="567" fill="#162C46" font-size="19" font-weight="700" text-anchor="end">2/8</text>
+<path d="M1112 401 V583" fill="none" stroke="#D7E1EB" stroke-width="1.5"/>
+<text x="40" y="471" fill="#50657C" font-size="21" font-weight="700" text-anchor="start">Base</text>
+<text x="1185" y="471" fill="#50657C" font-size="23" font-weight="700" text-anchor="middle">4/32</text>
+<text x="40" y="519" fill="#3167A3" font-size="21" font-weight="700" text-anchor="start">Tool feedback</text>
+<text x="1185" y="519" fill="#3167A3" font-size="23" font-weight="700" text-anchor="middle">6/32</text>
+<text x="40" y="567" fill="#7052B3" font-size="21" font-weight="700" text-anchor="start">Semantic first</text>
+<text x="1185" y="567" fill="#7052B3" font-size="23" font-weight="700" text-anchor="middle">7/32</text>
+<rect x="41" y="619" width="16" height="26" rx="7" fill="#EAE3FA" stroke="#7052B3" stroke-width="1.4"/>
+<text x="73" y="640" fill="#50657C" font-size="20" font-weight="400" text-anchor="start">LoRA disagreement</text>
+<text x="330" y="640" fill="#162C46" font-size="20" font-weight="700" text-anchor="start">Semantic first vs. tool feedback</text>
+<text x="669" y="640" fill="#7052B3" font-size="20" font-weight="700" text-anchor="start">W / T / L    1 / 31 / 0</text>
+<text x="1240" y="640" fill="#50657C" font-size="20" font-weight="400" text-anchor="end">Exact McNemar p = 1.00</text>
+</g>
+</svg>

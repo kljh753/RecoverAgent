@@ -7,11 +7,13 @@ from pathlib import Path
 
 from recoveragent.environment import OrderEnv
 from recoveragent.hard_tasks import KINDS
+from recoveragent.recovery import SEMANTIC_ERRORS
 from recoveragent.rollout import execute_action
 from recoveragent.tasks import evaluation_tasks, make_tasks, training_tasks
 from scripts.challenge import FACTORS, factors, replay_split
 from scripts.phase5 import development_results
 from scripts.phase6 import test_results
+from scripts.phase7 import read as pilot_rows, summarize as pilot_summary
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +21,7 @@ MVP = ROOT / "reports/mvp"
 CHALLENGE = ROOT / "reports/challenge"
 PHASE5 = ROOT / "reports/phase5"
 PHASE6 = ROOT / "reports/phase6"
+PHASE7 = ROOT / "reports/phase7"
 OUT = ROOT / "assets/figures"
 
 INK, MUTED, RULE = "#162C46", "#50657C", "#D7E1EB"
@@ -606,6 +609,93 @@ def phase6_fork_figure(cfg, rows):
     return f.render()
 
 
+def phase7_figure():
+    """Show every sampled suffix and every paired development outcome, including failures."""
+    recorded = json.loads((PHASE7 / "summary.json").read_text("utf-8"))
+    cfg = recorded["protocol"]
+    arms = (("recovery", "Tool feedback", BLUE), ("semantic", "Semantic first", VIOLET))
+    training = {arm: pilot_rows(PHASE7, f"training-{arm}") for arm, _, _ in arms}
+    dev = pilot_rows(PHASE7, "development")
+    report = pilot_summary(cfg, training, recorded["optimizer_evidence"], dev)
+    if recorded != report or any(len(t["forks"]) != 4 for t in report["training"].values()):
+        raise ValueError("Expected the four audited forks of each Phase 7 arm")
+    f = Figure(678, "Recovery timing and paired development outcomes",
+               "The top rows show the split before a risky action or after a tool error. "
+               "Each group contains four resampled continuations. The bottom rows compare strict "
+               "successes on the same 32 development customers, with one training seed.")
+
+    def mark(x, y, success):
+        if success:
+            f.dot(x, y, 6.3, TEAL)
+        else:
+            f.path(f"M{x-4} {y-4} l8 8 m0 -8 l-8 8", RUST, 2.6)
+
+    f.heading(38, 55, "A", "Training   /   Where each group branches", VIOLET)
+    for x, ok, name in ((943, True, "Complete"), (1094, False, "Incomplete")):
+        mark(x, 47, ok)
+        f.text(x+18, 54, name, 20)
+    f.text(40, 94, "Before a risky action or after a tool error. Each mark shows one of four continuations.", 21, MUTED)
+    f.text(40, 140, "Selection rule", 20, MUTED, True)
+    f.center(1185, 140, "Success", 20, MUTED, True)
+    f.path("M40 156 H1240 M40 313 H1240", RULE)
+    for j, (arm, name, color) in enumerate(arms):
+        t = report["training"][arm]
+        y = 196 + 77*j
+        f.text(40, y+7, name, 21, color, True)
+        f.center(1185, y+7, f"{t['recovery']['successes']}/{t['recovery']['episodes']}", 23, color, True)
+        for i, fork in enumerate(t["forks"]):
+            x = 325 + 225*i
+            batch, origin = fork["batch"], fork["origin"]
+            if not j:
+                f.center(x, 140, f"Batch {batch}", 20, INK, True)
+                f.path(f"M{x-113} 120 V305", RULE, 1.5)
+            before = origin["error"] in SEMANTIC_ERRORS
+            timing = "Before" if before else "After"
+            f.rect(x-100, y-33, 200, 66, WASH if before else PALE, radius=10)
+            f.center(x, y-6, f"{timing} call {origin['error_turn']}", 20, VIOLET if before else BLUE, True)
+            for row in training[arm]:
+                if "origin" in row and row["batch"] == batch:
+                    mark(x-42+28*row["branch"], y+15, row["success"])
+    f.path("M1112 120 V305", RULE, 1.5)
+
+    f.heading(38, 371, "B", "Development   /   Strict task success", BLUE)
+    f.text(1240, 370, "32 customers   ·   4 updates per LoRA   ·   1 seed", 21, MUTED, False, "end")
+    f.text(40, 420, "Policy", 20, MUTED, True)
+    f.center(1185, 420, "Total", 20, MUTED, True)
+    f.path("M40 436 H1240 M40 592 H1240", RULE)
+    tasks = evaluation_tasks(cfg | {"evaluation_split": "dev"})
+    outcome = {(r["policy"], r["task_id"]): r["success"] for r in dev}
+    pair = report["semantic_vs_recovery"]
+    rows = (("base", "Base", MUTED), *arms)
+    x = 212
+    for kind, name in (("copy", "Copy address"), ("swap", "Swap addresses"), ("triple", "Three edits")):
+        keys = [t.task_id for t in tasks if t.kind == kind]
+        width = 21*len(keys) + 76
+        f.path(f"M{x} 401 V583", RULE, 1.5)
+        f.center(x+width/2, 420, name, 20, INK, True)
+        for i, key in enumerate(keys):
+            cx = x + 21*(i+1)
+            if key in pair["wins"] + pair["losses"]:
+                f.rect(cx-10, 491, 20, 90, LILAC, VIOLET, 9, 1.4)
+            for j, (policy, _, _) in enumerate(rows):
+                mark(cx, 464+48*j, outcome[policy, key])
+        for j, (policy, _, _) in enumerate(rows):
+            group = report["development"][policy]["by_condition"][kind]
+            f.text(x+width-13, 471+48*j, f"{group['successes']}/{group['episodes']}", 19, INK, True, "end")
+        x += width
+    f.path(f"M{x} 401 V583", RULE, 1.5)
+    for j, (policy, name, color) in enumerate(rows):
+        t = report["development"][policy]
+        f.text(40, 471+48*j, name, 21, color, True)
+        f.center(1185, 471+48*j, f"{t['successes']}/{t['episodes']}", 23, color, True)
+    f.rect(41, 619, 16, 26, LILAC, VIOLET, 7, 1.4)
+    f.text(73, 640, "LoRA disagreement", 20, MUTED)
+    f.text(330, 640, "Semantic first vs. tool feedback", 20, INK, True)
+    f.text(669, 640, f"W / T / L    {len(pair['wins'])} / {pair['ties']} / {len(pair['losses'])}", 20, VIOLET, True)
+    f.text(1240, 640, f"Exact McNemar p = {pair['exact_p']:.2f}", 20, MUTED, False, "end")
+    return f.render()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check SVGs without modifying files")
@@ -618,7 +708,8 @@ def main():
                "challenge-results.svg": challenge_figure(),
                "phase5-development.svg": phase5_figure(),
                "phase6-results.svg": phase6_result_figure(formal, evaluation),
-               "phase6-fork.svg": phase6_fork_figure(formal["protocol"], recovery)}
+               "phase6-fork.svg": phase6_fork_figure(formal["protocol"], recovery),
+               "phase7-results.svg": phase7_figure()}
     for name, svg in figures.items():
         path = OUT / name
         if args.check:

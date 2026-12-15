@@ -15,6 +15,10 @@ python -m scripts.phase5 --task train-p5-triple-0007
 python -S -m scripts.phase6
 python -S -m scripts.phase6 --diagnose-copy
 python -S -m scripts.phase6 --task train-p6-swap-0010
+python -S -m scripts.phase7
+python -S -m scripts.phase7 --task dev-p7-copy-0027
+python -S -m scripts.phase7 --diagnose-forks
+python -S -m scripts.trajectory --check
 ```
 
 `scripts.replay` 在初版订单环境中重放测试轨迹和恢复组，核对成功、奖励、错误、终止原因和配对计数。`scripts.challenge` 重放[进阶评测](challenge.md)，分开检查开发、正式测试和每个因素的配对变化。`scripts.phase5` 重放[高难度训练](phase5.md)的普通组、恢复组和两轮配对开发集。`scripts.phase6` 重放[正式对照](phase6.md)，加 `--diagnose-copy` 可复算跨单取址的事后诊断。`--task` 打印指定题目的动作与反馈。以上命令无需登录或调用模型。重放不能复原模型的采样概率，也不能从文本证明远程更新已经发生。
@@ -204,7 +208,51 @@ uv run --locked python -m scripts.export_phase6 --out results/phase6-report
 python -S -m scripts.phase6 --report results/phase6-report
 ```
 
-## 9. 从公开记录重绘 README
+## 9. Phase 7 语义选点开发实验
+
+只想看结果时，用第 1 节的标准库命令或直接打开[回放页](../assets/trajectory.html)。`python -S -m scripts.phase7 --history` 只从 Phase 6 训练动作统计可能的分叉位置。`--diagnose-forks` 从 Phase 7 已采分支复查重复风险，`--task train-p7-copy-0000` 打印父轨迹与新动作。[开发报告](phase7.md)说明如何区别工具报错和成功执行的错误写入。
+
+**下列训练和评测需要付费。** 请先核对[固定协议](phase7_protocol.md)、服务价格和账号预算。两个独立训练各限 2.65 元，三次开发评测各限 0.90 元，客户端未缓存估算合计限 8 元。使用全新的输出目录，避免重复提交。训练结束后按第 5 节准备本地 tokenizer，先离线校验，只有两组都通过才运行下一个代码块。
+
+```bash
+uv run --locked python -m scripts.train --config configs/phase7.yaml --recovery --recovery-selection failed_first --out results/phase7-train-recovery --budget-cny 2.65
+uv run --locked python -m scripts.train --config configs/phase7.yaml --recovery --recovery-selection semantic_first --out results/phase7-train-semantic --budget-cny 2.65
+uv run --locked python -m scripts.export_phase7 --training-only
+```
+
+只使用每组最后一次更新的权重。基座和两个训练后策略在同样的 32 位新开发客户上各采一次，不在此阶段运行正式测试。
+
+```bash
+uv run --locked python -m scripts.evaluate --config configs/phase7.yaml --split dev --out results/phase7-dev-base --budget-cny 0.90
+uv run --locked python -m scripts.evaluate --config configs/phase7.yaml --split dev --from-run results/phase7-train-recovery --out results/phase7-dev-recovery --budget-cny 0.90
+uv run --locked python -m scripts.evaluate --config configs/phase7.yaml --split dev --from-run results/phase7-train-semantic --out results/phase7-dev-semantic --budget-cny 0.90
+```
+
+下列离线检查需要自己的原始日志与 tokenizer。导出器核对最终权重、配对种子、预算与重载探针，写入一个新目录。`--compare-selectors` 只比较同批普通轨迹上的实际 Token 前缀。最后一条命令可选，需要 Phase 6 原始日志。
+
+```bash
+uv run --locked python -m scripts.export_phase7 --out results/phase7-report
+python -S -m scripts.phase7 --report results/phase7-report --diagnose-forks
+uv run --locked python -m scripts.audit --compare-selectors results/phase7-train-recovery results/phase7-train-semantic
+uv run --locked python -m scripts.audit --compare-selectors results/phase6-train-grpo results/phase6-train-recovery results/phase6-train-margin
+```
+
+## 10. 离线交互式回放
+
+浏览器直接打开 [assets/trajectory.html](../assets/trajectory.html)。GitHub 文件页展示源代码，使用 **Download raw file** 保存到本地即可。页面采用原生 `DecompressionStream`，请用新版 Chrome、Edge 或 Firefox。数据已随页面打包，断网可用。
+
+- 搜索客户、订单、任务 ID，结合阶段、题型、分叉、语义风险和策略分歧筛选。每例聚合相同任务的评测策略或同一训练批、同一训练策略下的普通组与分支，初版只含已公开的父轨迹和后缀。
+- 点时间线节点或拖动进度条查看当步状态。点图例跳到下一处对应事件，点行末成绩看终态。`←` `→` 切换步骤，`↑` `↓` 切换路径，`Home` 和 `End` 跳到首尾。移动端可横向滑动时间线。
+- “语义风险”按模拟器目标复查所有严格任务，即使旧策略当时未使用这个选点规则也可查看。图中的匹配只说明工具确认了提交的地址。订单表是完整环境状态，模型可见内容请查看动作原文和环境返回。
+
+页面的 HTML、CSS、JavaScript 可以直接编辑。内嵌数据块由 [scripts/trajectory.py](../scripts/trajectory.py) 从指定公开文件重建，使用标准库，不会访问私有训练目录。第一条命令只更新数据块，第二条命令重新重放并对比解压后的数据。
+
+```bash
+python -S -m scripts.trajectory
+python -S -m scripts.trajectory --check
+```
+
+## 11. 从公开记录重绘 README
 
 [绘图脚本](../scripts/figures.py)仅依赖 Python 标准库。第一条命令重建 [SVG 文件](../assets/figures/)，第二条只检查已提交的 SVG 是否与当前脚本输出一致。两条命令都不会覆盖 `reports/` 中的原始文件。
 
@@ -221,6 +269,7 @@ python -m scripts.figures --check
 | [高难度开发集](../assets/figures/phase5-development.svg) | 重放 [development.jsonl](../reports/phase5/development.jsonl) 中的 32 条开发轨迹。按同一任务上下对齐，区分整题成功、已核验目标数和误写旁单。 |
 | [高难度正式对照](../assets/figures/phase6-results.svg) | 重放 [evaluation.jsonl](../reports/phase6/evaluation.jsonl) 中同一批 64 位新客户的四组动作。每列对应一位客户，下半图展示三项预设比较的胜平负与 Holm 校正结果。 |
 | [换址错误后的分叉](../assets/figures/phase6-fork.svg) | 从 [training-recovery.jsonl](../reports/phase6/training-recovery.jsonl) 读取第 4 批 `train-p6-swap-0010`。四条后缀共享前 4 次动作，底部展示唯一成功后缀的 8 次尝试。 |
+| [语义选点开发实验](../assets/figures/phase7-results.svg) | 重放 [Phase 7 记录](../reports/phase7/)。上半图对比各批分叉相对父轨迹触发动作的位置和后缀成败，下半图逐列对齐 32 位客户，以紫框标出两份 LoRA 成败不同的题目。 |
 
 ## 可选的本地量化演示
 
