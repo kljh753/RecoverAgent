@@ -1,141 +1,138 @@
 # RecoverAgent
 
-**工具调用出错后，模型能否根据反馈修正下一步？** RecoverAgent 用可重放的订单环境，比较 Qwen3.5-4B 基座、标准 GRPO 和加入失败轨迹重采样的 GRPO。模型自己决定如何查询、修改和核验订单。环境记录每一步的动作与结果。
+RecoverAgent 是一个智能体强化学习（Agentic RL）项目，研究**模型如何在工具调用出错后自行纠正**。你可以在模拟订单系统中回放 Qwen3.5-4B 的每一步操作，观察它从同一次失败中尝试的不同解法，并比较标准 GRPO 和恢复训练在相同任务上的表现。
 
-[轨迹回放](assets/trajectory.html) · [语义选点](docs/phase7.md) · [正式对照](docs/phase6.md) · [开发集](docs/phase5.md) · [进阶评测](docs/challenge.md) · [初版对照](docs/phase4.md) · [复现指南](docs/reproduction.md) · [算法设计](docs/design.md) · [公开数据](reports/) · [参考与许可](THIRD_PARTY.md)
+[交互式回放](assets/trajectory.html) · [算法设计](docs/design.md) · [实验报告](docs/phase6.md) · [公开数据](reports/) · [复现指南](docs/reproduction.md) · [参考与许可](THIRD_PARTY.md)
 
-## 交互式轨迹回放
+## 从一次版本冲突看恢复训练
 
-**478 个案例、1,892 条公开轨迹和 56 个分叉点。** 打开 [trajectory.html](assets/trajectory.html)，点击 GitHub 文件页右上方 `Raw` 旁的下载箭头，再双击下载的文件。所有数据均已内嵌，无需联网、安装 Python 或配置 API Key。
+一位客户要求修改手表订单的收货地址。模型查到订单版本是 `3`，写入时却提交了 `4`。工具拒绝了修改。模型重新读取订单后又提交了 `4`，最终耗尽了调用次数。
 
-点击节点查看当步工具参数、原始 JSON、订单版本及核验状态。用 `←` `→` 逐步回放，`↑` `↓` 切换路径。点击图例跳到下一次报错、语义风险或地址匹配。订单表展示模拟器状态，模型实际看到的返回值以 JSON 为准。
+RecoverAgent 恢复第一次报错时的对话和订单状态，让同一模型从这里独立尝试四次。[训练记录](reports/mvp/branches.json)显示，两条分支重复了错误，另外两条改用版本 `3`，写入并核验成功。
 
-| 搜索任务 ID | 可以观察什么 |
+![手表订单的四条恢复分支共享报错前缀。两条再次提交错误版本，两条完成核验。图中同时展示了组内优势、Token 掩码和 LoRA 更新。](assets/figures/recovery-training.svg)
+
+**想看模型每一步做了什么？** 打开 [trajectory.html](assets/trajectory.html)，点击 GitHub 文件页 `Raw` 旁的下载箭头，双击下载的文件，搜索 `train-0039`。用 `←` `→` 逐步查看调用，用 `↑` `↓` 切换分支。点击「查看 JSON」可以区分模型实际收到的反馈与模拟器的完整状态。
+
+回放页内嵌 **478 个案例、1,892 条轨迹和 56 个分叉点**，下载后可离线使用，无需安装 Python 或配置 API Key。
+
+## 智能体如何与环境交互
+
+模型每轮生成一个 JSON 工具调用。环境维护订单地址、版本和核验状态，还可以连续触发版本冲突和临时故障。模型根据用户指令和工具反馈决定下一步，无法提前得知故障安排。
+
+| 工具 | 模型可以做什么 |
 | --- | --- |
-| `train-p6-swap-0010` | 默认案例。第 4 步报错后，只有分支 3 换对并核验了两张订单。 |
-| `train-p7-copy-0000` | 第 8 步误写旁单。点「动作前分叉」回到第 7 步，对照四条新路径。 |
-| `dev-p7-copy-0027` | 两份 LoRA 都读到了来源地址，原恢复组却连续五次用错版本。 |
+| `search_order` | 根据客户号查询商品和订单 ID |
+| `get_order` | 读取指定订单的当前地址和版本号 |
+| `update_order` | 带版本号写入新地址，获取写入结果或错误原因 |
+| `verify_order` | 检查保存的地址是否与模型提交的地址一致 |
 
-## Phase 7 · 在风险动作前重新采样
+**工具执行成功，任务仍可能失败。** 例如，用户要求把椅子订单的原地址复制到杯子订单。模型若把这个地址写回椅子订单，即使地址没变，版本号也会增加。严格任务禁止修改未指定的订单，这次写入就会导致整题失败。
 
-**工具返回成功，也可能改错订单。** 新规则在最终失败的普通轨迹中寻找误写旁单、写错目标地址或核验匹配了错误地址的步骤，回到动作前重新采样。没有合格节点时沿用报错后分叉。风险标签只用于训练选点和离线分析。
+## 如何从失败轨迹中学习
 
-![Phase 7 训练与开发集结果。原恢复组的 16 条后缀通过 3 条，语义组通过 0 条。32 位开发客户中，基座、原恢复组、语义组分别通过 4、6、7 题。两份 LoRA 仅一题成败不同。](assets/figures/phase7-results.svg)
+标准 GRPO 从任务起点采样完整轨迹。RecoverAgent 在每批 4 个采样组中预留 1 组用于恢复训练，每组 4 条轨迹。没有合格分叉点时，预留位置用于普通采样。
 
-两组各训练 4 步。语义组有 3 批从动作前分叉，**这 12 条后缀都未完成整题**，部分进度和成本差异仍使 3,264 个新生成 Token 参与损失。第 4 批按工具错误分叉，4 条也都失败。
+1. **选择分叉点。** 优先从当前批次中最终失败的轨迹选点。工具报错时保留错误反馈，从下一步继续。语义选点策略还会识别误写旁单、写错目标地址等风险，回到动作前重新决策。
+2. **恢复环境。** 每条分支分别恢复订单、剩余故障和随机数状态。各分支共享相同的历史上下文，看不到原轨迹的后续动作。
+3. **计算组内优势。** 普通轨迹按任务分组，恢复分支按共享前缀分组。每条轨迹的优势等于奖励减去本组平均奖励。上图中，两条失败分支的优势都是 `−0.5`，两条成功分支都是 `+0.5`。
+4. **更新策略。** 历史前缀和工具反馈不计入分支损失。只有非零优势轨迹中新生成的助手 Token 参与 PPO-Clip 更新，通过 PyTRIO 训练 LoRA 参数。
 
-在相同的 32 位新开发客户上，基座通过 **4/32**，原恢复组 **6/32**，语义组 **7/32**。语义组相对原恢复组 1 胜、31 平、0 负，双侧精确 McNemar `p = 1`。只有一个训练种子，未做正式测试，无法确认性能提升。详见[选点和失败分析](docs/phase7.md)、[实验协议](docs/phase7_protocol.md)与[本轮 224 条轨迹](reports/phase7/)。
+分叉只用于训练。评测时每种策略每题独立作答一次，模型需要在给定调用次数内自行恢复。分支采样机制参考了 [Fission-GRPO](THIRD_PARTY.md)，具体实现见[算法设计](docs/design.md)。
 
-## Phase 6 · 高难度正式对照
+## 实验结果
 
-**64 位新客户中，基座完成 19 题，标准 GRPO 完成 41 题，两种恢复策略各完成 42 题。** 三份 LoRA 从同一基座独立训练，各更新 20 步。每题有 6 张订单，模型需在 16 次调用内处理连续故障，改对并核验 2–3 张目标订单，且不能误写其他订单。四种策略各答一次，测试时不分叉。
+测试集包含 **64 位未参与训练的合成客户**，每人有 6 张订单。模型要在 16 次调用内完成双单改址、跨单取址、地址互换或三单改址。严格成功要求所有目标地址正确、逐单核验通过，且没有误写其他订单。
 
-![四种策略在相同的 64 位客户上逐题对齐。标准 GRPO 通过 41 题，恢复组和多留一次调用组各通过 42 题。恢复组相对标准组 6 胜、53 平、5 负。](assets/figures/phase6-results.svg)
+| 策略 | 严格成功 | 成功率 | 跨单取址 |
+| --- | ---: | ---: | ---: |
+| Qwen3.5-4B 基座 | 19/64 | 29.69% | 6/16 |
+| 标准 GRPO | 41/64 | 64.06% | 4/16 |
+| GRPO + 恢复重采样 | 42/64 | 65.63% | 6/16 |
+| 恢复重采样（余量 +1） | 42/64 | 65.63% | 6/16 |
 
-- **恢复训练的额外收益尚不确定。** 恢复组相对标准组多通过 1 题，逐题比较为 6 胜、53 平、5 负。三项预设配对比较经 Holm 校正后均为 `p = 1`。本轮仅有一个训练种子。
-- **多留一次调用没有改变选点。** 图中 Recovery + 1 要求分叉时比乐观下界多剩一次调用。对两组共 40 批普通轨迹分别套用两种规则，选点均相同。两份权重最终同分，但有 10 题结果不同。
-- **跨单取址最难。** 标准组完成 4/16，两个恢复组各完成 6/16。模型有时读到了正确的来源地址，仍把另一张订单的地址写入目标。详见[失败分析与真实分支图](docs/phase6.md)、[固定协议](docs/phase6_protocol.md)和[全部 1,216 条动作记录](reports/phase6/)。
+三份 LoRA 各训练 20 步，使用同一个训练种子。“余量 +1”只影响训练时的选点。假设完成任务至少还需 5 次调用，这个策略要求分叉时至少剩 6 次。各组评测上限均为 16 次。
 
-## 恢复训练如何工作
+![每列对应同一位客户。恢复组相对标准 GRPO 有 6 题独自通过、5 题独自失败，其余 53 题结果相同。](assets/figures/phase6-results.svg)
 
-![一次真实的失败轨迹重采样。Qwen3.5-4B 在第 3 步提交了错误版本，四条后缀从相同快照出发，两个成功，两个失败。只有新生成的助手 Token 参与后缀损失。](assets/figures/recovery-training.svg)
+**恢复组比标准 GRPO 多通过 1 题，尚无证据表明恢复训练带来稳定增益。** 逐题比较为 6 胜、53 平、5 负。三项预设比较经 Holm 校正后均为 `p = 1`。可查阅[完整结果与失败案例](docs/phase6.md)、[对照协议](docs/phase6_protocol.md)和[逐条轨迹](reports/phase6/)。
 
-图中展示初版第 3 个采样批次的 [`train-0039`](reports/mvp/branches.json)。模型读到版本 3，却提交了版本 4。原轨迹最终失败。从第 3 步的错误反馈出发，四条新轨迹中有两条再次提交 4，另两条改用 3 并完成核验。
+### 更多实验与失败分析
 
-1. **选取错误节点。** 每批 4 组，每组 4 条。恢复训练预留 1 组，优先从本批最终失败的普通轨迹中选取合格节点。自 Phase 5 起，名额不足时还可以从曾出错、最终自行纠正的轨迹取点。没有候选时补普通组。
-2. **独立恢复。** 每条分支复制分叉点的订单、剩余故障和环境随机数状态，使用同一策略和不同采样种子。图中从工具报错后继续，四个分支共享 436 个前缀 Token，各剩 3 次调用机会。Phase 7 的语义分叉则重新生成触发风险的那一步。
-3. **分别计算优势。** 普通轨迹按任务分组，恢复后缀按错误前缀分组。各组奖励减去本组均值。图中后缀的优势为 `[-0.5, -0.5, +0.5, +0.5]`。
-4. **更新 LoRA。** 历史前缀与工具反馈的 Mask 为 0。图中 Token 方格示意各段是否计入损失，长度未按比例绘制。有非零优势的普通轨迹和后缀一起做 PPO-Clip 更新。
+<details>
+<summary><strong>提前到错误动作之前重新采样，效果如何？</strong></summary>
 
-初版奖励为 `success - 0.05 × repeated_errors - 0.01 × tool_calls`，后缀只计算新步骤的惩罚。Phase 5 进一步区分已核验的部分进度、误写旁单和必须重试的连续故障。机制参考 [Fission-GRPO](https://arxiv.org/abs/2601.15625)，这里采用固定组比例和原生环境错误反馈，未实现论文的完整训练流程。
+两种恢复策略各训练 4 步。在相同的 32 道开发题上，基座通过 4 题，报错后恢复策略通过 6 题，语义选点策略通过 7 题。两份 LoRA 仅有一题成败不同，双侧精确 McNemar 检验 `p = 1`。
 
-## Phase 5 · 高难度开发集
+从风险动作前重新采样的 12 条分支全部失败，其中 8 条再次出现同类风险，6 条仍获得正优势。部分核验进度和调用代价会影响奖励，所以即使整组都失败，仍有分支能超过组内均值。
 
-每位客户有 6 张订单。模型要在 16 次调用内改对并核验 2–3 张，处理连续故障，部分任务还要从另一张订单读取原地址。任何一次成功写入未指定订单都会导致整题失败。训练池有 128 题，本次从基座新建 LoRA，只完成两步更新，实际抽到 6 道不同训练题。
+![四批训练中各次分叉的位置与分支成败，以及三份策略在 32 道开发题上的配对结果。](assets/figures/phase7-results.svg)
 
-![16 道高难度开发题的配对结果。基座成功 5 题，两步后成功 6 题。只有第 14 号互换地址任务从失败变为成功，两种策略均未通过跨单取址和三单改址。](assets/figures/phase5-development.svg)
+[语义选点分析](docs/phase7.md) · [实验协议](docs/phase7_protocol.md) · [动作记录](reports/phase7/)
 
-**开发集上，基座完成 5/16，两步后完成 6/16。** 新通过的是 `dev-p5-swap-0014`。跨单取址和三单改址均为 0/4。两个恢复组共 8 条后缀都未完整成功，其中一组因部分进度和调用成本不同产生了非零优势。单个种子、两步训练且没有同配置标准组，无法把多通过的 1 题归因于恢复训练。详见[逐题结果与失败分析](docs/phase5.md)和[全部 64 条训练、开发轨迹](reports/phase5/)。
+</details>
 
-## 初版与进阶评测
+<details>
+<summary><strong>连续故障和新指令模板会怎样影响表现？</strong></summary>
 
-### 进阶评测 · 连续故障、双订单与新指令模板
+在 8 位客户、每人 8 个任务变体的评测中，基座完成 50/64，标准 GRPO 完成 62/64，恢复组完成 56/64。其中，恢复组在常用模板下通过 30/32，在训练时未见的工单或来信模板下通过 26/32。同一客户的变体彼此相关，不能当作 64 位独立客户。
 
-冻结基座和初版两份 20 步 LoRA，在相同的 64 道新任务上各采一条轨迹。每题最多调用 12 次，所有目标地址都要写对并逐单核验，不能误写其他订单。**标准 GRPO 完成 62/64，恢复组 56/64，基座 50/64。** 恢复组比标准组少完成的 6 题中，有 3 题来自同一个客户的不同变体。
+![按客户对齐单订单与双订单、单次与连续故障、常用与新模板的八种组合。](assets/figures/challenge-results.svg)
 
-![八位客户在八种配对条件下的逐题结果。双订单、连续两次故障且使用新模板时，基座、标准组和恢复组分别成功 2、7、4 题，分母均为 8。](assets/figures/challenge-results.svg)
+[跨模板评测](docs/challenge.md) · [动作记录](reports/challenge/)
 
-每行对应一种条件，同一位置始终是同一位客户。橙色叉号标记失败。切换到未见过的工单或来信模板后，基座从 30/32 降到 20/32，恢复组从 30/32 降到 26/32。标准组两次都是 31/32，但失败的题目换了一道。64 题来自 8 位合成客户，只有一个训练种子。详见[配对结果与失败分析](docs/challenge.md)和[全部进阶动作](reports/challenge/)。
+</details>
 
-### 初版 · 单订单、同模板
+<details>
+<summary><strong>多订单任务中，哪些题型最难完成？</strong></summary>
 
-两组独立 LoRA 各完成 **20 次有效更新**。在相同的 50 道合成测试题上，两个训练后策略都比基座多完成 18 题。两组都达到满分，**没有观察到恢复重采样相对标准 GRPO 的额外成功率收益**。
+在 16 道开发题上，基座通过 5 题，两步恢复训练后通过 6 题。两种策略在跨单取址和三单改址上均为 0/4。这组小规模实验没有同配置的标准 GRPO 对照。
 
-| 策略 | 任务成功 | 出错后成功 | 重复无效调用 | 平均尝试 | 成功且核验 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.5-4B | 32/50 | 25/43 | 15/275 | 5.50 | 30/50 |
-| GRPO | 50/50 | 38/38 | 0/255 | 5.10 | 49/50 |
-| GRPO + 恢复重采样 | 50/50 | 38/38 | 0/256 | 5.12 | 50/50 |
+![16 道多订单开发题的成功情况、核验进度和旁单误写次数。](assets/figures/phase5-development.svg)
 
-每题每个策略只采一次，测试时没有分叉。出错后成功率以出现过错误的轨迹为分母。重复无效调用以全部尝试为分母。训练和测试订单互斥，但使用相同任务模板。本次只有一个训练种子，不能据此推断真实业务表现。
+[多订单任务分析](docs/phase5.md) · [动作记录](reports/phase5/)
 
-## 不用 API，直接重放
+</details>
 
-在仓库根目录用 Python 3.12 运行。以下命令只需要标准库，使用公开的模型动作重新执行环境，不下载权重。
+<details>
+<summary><strong>采到的恢复分支有多少真正参与了训练？</strong></summary>
+
+单订单实验中，21 个预留位置有 6 个采到了恢复组，其中 3 组产生非零优势，共有 992 个新生成 Token 参与分支损失。50 道同模板测试题上，基座通过 32 题，标准 GRPO 和恢复组都通过 50 题。这里按最终地址判分，核验情况单独统计。
+
+![逐批展示普通组和恢复组，实心标记表示组内存在非零优势。](assets/figures/training-groups.svg)
+
+[单订单训练对照](docs/phase4.md) · [动作记录](reports/mvp/)
+
+</details>
+
+## 本地复现
+
+使用 Python 3.12 即可重放公开轨迹。以下命令只依赖标准库，无需下载模型权重。
 
 ```bash
 git clone https://github.com/kljh753/RecoverAgent.git
 cd RecoverAgent
-python -m scripts.trajectory --check
-python -m scripts.phase7
-python -m scripts.phase7 --task train-p7-copy-0000
-python -m scripts.phase7 --task dev-p7-copy-0027
-python -m scripts.phase6
-python -m scripts.phase6 --diagnose-copy
-python -m scripts.phase6 --task test-p6-copy-0057
-python -m scripts.phase6 --task train-p6-swap-0010
-python -m scripts.replay
-python -m scripts.replay --task test-0001
 python -m scripts.replay --task train-0039
-python -m scripts.challenge
-python -m scripts.challenge --task test-v2-multi-one-ticket-6000
-python -m scripts.phase5
-python -m scripts.phase5 --task dev-p5-swap-0014
-python -m scripts.phase5 --task train-p5-triple-0007
+python -m scripts.trajectory --check
 ```
 
-- `test-p6-copy-0057` 对比版本冲突和临时故障后的动作。`train-p6-swap-0010` 展示换址失败后，四条恢复后缀如何从同一个错误节点继续。
-- `test-0001` 展示同一次临时写入失败后，三种策略如何行动。标准 GRPO 最后一步才写入，恢复组还完成了核验。
-- `train-0039` 重放上方方法图的失败父轨迹与四条恢复后缀，逐条打印工具反馈与优势。
-- `test-v2-multi-one-ticket-6000` 展示恢复组虽然核验了两张目标订单，却把键盘的地址也写进了相机订单，因此严格判定失败。
-- `dev-p5-swap-0014` 对照互换地址时两种策略的版本处理。`train-p5-triple-0007` 展示剩余调用紧张时，四条恢复后缀为什么同分。
+第一条 Python 命令打印手表订单的原始轨迹、四条分支的动作与反馈，以及分支奖励和优势。第二条核对五套公开报告与交互式回放页的数据是否一致。
 
-## 初版恢复分支实际贡献了多少训练信号？
-
-![按采样批次标出有非零优势的普通组和恢复组。实际采到 6 个恢复组，只有第 2、3、4 批的恢复组贡献了梯度。](assets/figures/training-groups.svg)
-
-每列是一批，方块代表普通组，菱形代表恢复组。实心表示组内有非零优势，空心表示同分。恢复训练预留了 21 个位置，其中 6 个采到合格前缀，15 个回退到普通任务。3 个恢复组产生了非零优势，合计 **992 个新生成 Token** 参与损失。三个节点都来自模型自己提交了错误版本号的任务。标准组和恢复组的更新次数相同，实际采样批数分别为 29 和 21，不能把费用差直接归因于算法。
-
-## 开发与训练
+开发和测试使用 [uv](https://docs.astral.sh/uv/) 管理依赖。
 
 ```bash
 uv sync --locked --python 3.12
 uv run --locked python -m pytest -q
 ```
 
-训练使用 PyTRIO、LoRA rank 16、PPO clip 0.2、学习率 `1e-5`。[MVP 配置](configs/mvp.yaml)每条最多 6 次调用，[Phase 5 配置](configs/phase5.yaml)为 16 次，二者默认更新两步。[Phase 6 配置](configs/phase6.yaml)固定为 16 次调用、20 次更新。[Phase 7 配置](configs/phase7.yaml)保留 16 次调用，每组更新 4 步，只评开发集。在线训练和评测需要登录并指定人民币估算上限，详见[运行与复现](docs/reproduction.md)。
+在线训练和评测使用 PyTRIO，需要登录并设置费用上限。仓库公开了合成任务、模型动作和实验汇总，未分发模型权重、私有检查点地址或原始采样概率。完整命令与核验范围见[运行与复现](docs/reproduction.md)。
 
-| 从哪里开始 | 对应内容 |
+## 代码导览
+
+| 想了解什么 | 从哪里读起 |
 | --- | --- |
-| [environment.py](recoveragent/environment.py) · [tasks.py](recoveragent/tasks.py) | 有状态订单、故障注入、快照与数据隔离 |
-| [hard_tasks.py](recoveragent/hard_tasks.py) · [高难度重放](scripts/phase5.py) | 跨单依赖、独立故障队列、训练与开发轨迹核验 |
-| [schedule.py](recoveragent/schedule.py) · [正式对照重放](scripts/phase6.py) | 三组训练任务对齐、四策略留出测试、配对检验与跨单失败分析 |
-| [语义选点重放](scripts/phase7.py) · [回放页生成](scripts/trajectory.py) | 复查动作前快照、分支结果和配对开发题，离线重建交互页面 |
-| [challenge.py](recoveragent/challenge.py) · [进阶重放](scripts/challenge.py) | 生成配对任务，逐题重算严格成功与各因素的影响 |
-| [rollout.py](recoveragent/rollout.py) · [recovery.py](recoveragent/recovery.py) | 多轮工具调用、原始采样 ID、错误前缀选择与分叉 |
-| [advantages.py](recoveragent/advantages.py) · [trainer.py](recoveragent/trainer.py) | 组内优势、右移 Mask、混合训练与权重校验 |
-| [replay.py](scripts/replay.py) · [audit.py](scripts/audit.py) · [compare.py](scripts/compare.py) | 无凭据重放、原始轨迹审计与结果导出 |
-| [开发日志](docs/development_log.md) · [早期试验](docs/phase3.md) | 技术取舍、零信号试验和已知限制 |
-| [绘图源文件](scripts/figures.py) · [SVG](assets/figures/) | 用 `python -m scripts.figures` 从公开记录重新生成七张图 |
-
-公开仓库包含合成任务的动作、分支、训练曲线和评测汇总。模型权重、私有 Checkpoint 地址、原始 Token 日志和本地凭据不随仓库分发。
+| 任务生成、故障注入与快照恢复 | [hard_tasks.py](recoveragent/hard_tasks.py) · [environment.py](recoveragent/environment.py) |
+| 多轮采样、工具调用与分叉点选择 | [rollout.py](recoveragent/rollout.py) · [recovery.py](recoveragent/recovery.py) |
+| 组内优势、Token 掩码与 LoRA 更新 | [advantages.py](recoveragent/advantages.py) · [trainer.py](recoveragent/trainer.py) |
+| 训练、评测与原始日志审计 | [train.py](scripts/train.py) · [evaluate.py](scripts/evaluate.py) · [audit.py](scripts/audit.py) |
+| 交互式回放与实验图表 | [trajectory.py](scripts/trajectory.py) · [figures.py](scripts/figures.py) |
